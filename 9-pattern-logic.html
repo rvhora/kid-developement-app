@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🧩 Pattern Detective!</title>
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;600;700&family=Baloo+Chettan+2:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f0f4ff;
+    --card: #ffffff;
+    --purple: #6c63ff;
+    --pink: #ff6b9d;
+    --yellow: #ffd166;
+    --green: #06d6a0;
+    --orange: #ff9f43;
+    --blue: #4dabf7;
+    --red: #ff6b6b;
+    --ink: #2d2d44;
+    --shadow: 0 12px 40px rgba(108,99,255,0.12);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Comfortaa', cursive;
+    background: var(--bg);
+    min-height: 100vh;
+    padding: 16px 12px 48px;
+    background-image:
+      radial-gradient(circle at 8% 15%, rgba(108,99,255,0.08) 0%, transparent 35%),
+      radial-gradient(circle at 92% 85%, rgba(255,107,157,0.08) 0%, transparent 35%),
+      radial-gradient(circle at 50% 50%, rgba(255,209,102,0.05) 0%, transparent 50%);
+  }
+
+  /* floating bg shapes */
+  body::before, body::after {
+    content: '';
+    position: fixed;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+  }
+  body::before {
+    width: 400px; height: 400px;
+    top: -100px; right: -100px;
+    background: radial-gradient(circle, rgba(108,99,255,0.06) 0%, transparent 70%);
+  }
+  body::after {
+    width: 300px; height: 300px;
+    bottom: -80px; left: -80px;
+    background: radial-gradient(circle, rgba(255,107,157,0.06) 0%, transparent 70%);
+  }
+
+  .page { position: relative; z-index: 1; max-width: 680px; margin: 0 auto; }
+
+  /* HEADER */
+  header { text-align: center; margin-bottom: 20px; }
+  h1 {
+    font-family: 'Baloo Chettan 2', cursive;
+    font-size: clamp(2rem, 7vw, 3rem);
+    font-weight: 800;
+    color: var(--purple);
+    text-shadow: 3px 3px 0 rgba(108,99,255,0.15);
+    margin-bottom: 4px;
+  }
+  .tagline { color: #888; font-size: 0.95rem; font-weight: 600; }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+  .tab {
+    font-family: 'Baloo Chettan 2', cursive;
+    font-size: 0.9rem;
+    padding: 9px 20px;
+    border: 2px solid transparent;
+    border-radius: 50px;
+    background: white;
+    color: #888;
+    cursor: pointer;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+    transition: all 0.2s;
+    font-weight: 600;
+  }
+  .tab.active { background: var(--purple); color: white; border-color: var(--purple); box-shadow: 0 4px 16px rgba(108,99,255,0.35); }
+  .tab:hover:not(.active) { border-color: var(--purple); color: var(--purple); }
+
+  /* SCORE BAR */
+  .score-bar {
+    display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-bottom: 20px;
+  }
+  .badge {
+    background: white;
+    border-radius: 50px;
+    padding: 8px 18px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    box-shadow: var(--shadow);
+    display: flex; align-items: center; gap: 5px;
+    color: var(--ink);
+  }
+  .badge span { color: var(--purple); font-size: 1rem; }
+
+  /* PANEL */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* GAME CARD */
+  .game-card {
+    background: var(--card);
+    border-radius: 28px;
+    padding: 28px 20px;
+    box-shadow: var(--shadow);
+    text-align: center;
+    margin-bottom: 16px;
+    border: 2px solid rgba(108,99,255,0.08);
+  }
+
+  .section-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--purple), var(--pink));
+    color: white;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 4px 14px;
+    border-radius: 50px;
+    margin-bottom: 16px;
+  }
+
+  /* PATTERN ROW */
+  .pattern-row {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+    padding: 20px;
+    background: linear-gradient(135deg, #f8f9ff, #fff0f8);
+    border-radius: 20px;
+    min-height: 100px;
+  }
+
+  .pat-tile {
+    width: clamp(52px, 10vw, 68px);
+    height: clamp(52px, 10vw, 68px);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(1.6rem, 5vw, 2.2rem);
+    box-shadow: 0 4px 14px rgba(0,0,0,0.1);
+    transition: all 0.2s;
+    position: relative;
+  }
+
+  .pat-tile.blank {
+    background: linear-gradient(135deg, #e8eaff, #f0e8ff);
+    border: 3px dashed rgba(108,99,255,0.4);
+    font-size: 1.5rem;
+    cursor: default;
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%,100% { box-shadow: 0 4px 14px rgba(108,99,255,0.2); }
+    50% { box-shadow: 0 4px 24px rgba(108,99,255,0.4); }
+  }
+
+  .pat-tile.correct-ans {
+    animation: popBounce 0.5s cubic-bezier(0.34,1.56,0.64,1);
+    border: 3px solid var(--green) !important;
+  }
+  .pat-tile.wrong-ans {
+    animation: shake 0.4s ease;
+    border: 3px solid var(--red) !important;
+  }
+
+  @keyframes popBounce { 0%{transform:scale(1)} 50%{transform:scale(1.3)} 100%{transform:scale(1)} }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
+
+  .arrow { font-size: 1.5rem; color: #ccc; }
+
+  /* OPTIONS */
+  .q-label { font-size: 1.1rem; font-weight: 700; color: var(--ink); margin-bottom: 14px; }
+
+  .options-grid {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .opt {
+    width: clamp(64px, 12vw, 80px);
+    height: clamp(64px, 12vw, 80px);
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(1.8rem, 6vw, 2.4rem);
+    cursor: pointer;
+    border: 3px solid transparent;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+    transition: all 0.18s;
+    background: white;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .opt:hover { transform: scale(1.1) translateY(-3px); border-color: var(--purple); box-shadow: 0 8px 20px rgba(108,99,255,0.2); }
+  .opt.correct { background: #d4f5eb; border-color: var(--green); }
+  .opt.wrong   { background: #ffe0e0; border-color: var(--red); }
+
+  .feedback {
+    font-family: 'Baloo Chettan 2', cursive;
+    font-size: 1.3rem;
+    font-weight: 800;
+    min-height: 36px;
+    margin-top: 16px;
+    transition: all 0.3s;
+  }
+
+  .next-btn {
+    font-family: 'Baloo Chettan 2', cursive;
+    font-size: 1.1rem;
+    padding: 13px 40px;
+    border: none;
+    border-radius: 50px;
+    background: linear-gradient(135deg, var(--purple), var(--pink));
+    color: white;
+    cursor: pointer;
+    box-shadow: 0 4px 18px rgba(108,99,255,0.35);
+    transition: all 0.2s;
+    margin-top: 16px;
+    display: inline-block;
+  }
+  .next-btn:hover { transform: scale(1.06); }
+
+  /* SORTING GAME */
+  .sort-instructions { font-size: 1rem; color: #666; margin-bottom: 16px; font-weight: 600; }
+
+  .sort-zones {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .sort-zone {
+    background: linear-gradient(135deg, #f8f9ff, #fff8ff);
+    border: 3px dashed rgba(108,99,255,0.25);
+    border-radius: 20px;
+    padding: 16px 12px;
+    min-height: 140px;
+    transition: all 0.2s;
+  }
+  .sort-zone.drag-over { border-color: var(--purple); background: rgba(108,99,255,0.06); }
+  .sort-zone-label {
+    font-family: 'Baloo Chettan 2', cursive;
+    font-size: 1.1rem;
+    font-weight: 800;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--ink);
+  }
+  .zone-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-height: 60px;
+  }
+
+  .sort-item {
+    font-size: 2rem;
+    cursor: grab;
+    padding: 6px;
+    border-radius: 12px;
+    background: white;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    transition: all 0.15s;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .sort-item:hover { transform: scale(1.15); box-shadow: 0 6px 18px rgba(0,0,0,0.15); }
+  .sort-item.dragging { opacity: 0.4; }
+
+  .sort-pool {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    padding: 16px;
+    background: white;
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    min-height: 70px;
+    margin-bottom: 16px;
+  }
+
+  .check-btn {
+    font-family: 'Baloo Chettan 2', cursive;
+    font-size: 1.1rem;
+    padding: 13px 36px;
+    border: none;
+    border-radius: 50px;
+    background: linear-gradient(135deg, var(--green), #26de81);
+    color: white;
+    cursor: pointer;
+    box-shadow: 0 4px 18px rgba(6,214,160,0.35);
+    transition: all 0.2s;
+  }
+  .check-btn:hover { transform: scale(1.06); }
+
+  /* WHAT COMES NEXT - visual sequences */
+  .sequence-card {
+    background: white;
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 14px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+  }
+  .seq-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .seq-num {
+    font-family: 'Baloo Chettan 2', cursive;
+    font-size: 1.6rem;
+    font-weight: 800;
+    width: 52px; height: 52px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--purple), #9b8fff);
+    color: white;
+    box-shadow: 0 4px 12px rgba(108,99,255,0.3);
+  }
+  .seq-num.blank {
+    background: linear-gradient(135deg, #e8eaff, #f0e8ff);
+    color: var(--purple);
+    border: 3px dashed rgba(108,99,255,0.4);
+    animation: pulse 1.5s infinite;
+  }
+  .seq-input {
+    font-family: 'Baloo Chettan 2', cursive;
+    font-size: 1.3rem;
+    font-weight: 800;
+    width: 80px; height: 50px;
+    border: 3px solid rgba(108,99,255,0.3);
+    border-radius: 14px;
+    text-align: center;
+    outline: none;
+    color: var(--purple);
+    background: #f8f9ff;
+    transition: all 0.2s;
+  }
+  .seq-input:focus { border-color: var(--purple); box-shadow: 0 0 0 3px rgba(108,99,255,0.15); }
+  .seq-input.correct { border-color: var(--green); background: #d4f5eb; }
+  .seq-input.wrong   { border-color: var(--red);   background: #ffe0e0; }
+
+  .num-seq-check {
+    font-family: 'Baloo Chettan 2', cursive;
+    font-size: 1rem;
+    padding: 10px 28px;
+    border: none;
+    border-radius: 50px;
+    background: linear-gradient(135deg, var(--orange), var(--yellow));
+    color: white;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(255,159,67,0.35);
+    transition: all 0.2s;
+  }
+  .num-seq-check:hover { transform: scale(1.05); }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>🧩 Pattern Detective!</h1>
+    <div class="tagline">Find the pattern, solve the puzzle!</div>
+  </header>
+
+  <div class="score-bar">
+    <div class="badge">⭐ Stars <span id="stars">0</span></div>
+    <div class="badge">🧠 Level <span id="levelLbl">1</span></div>
+    <div class="badge">🔥 Streak <span id="streakLbl">0</span></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-p="emoji">🎨 Emoji Patterns</button>
+    <button class="tab" data-p="sort">📦 Sort It!</button>
+    <button class="tab" data-p="numbers">🔢 Number Series</button>
+  </div>
+
+  <!-- EMOJI PATTERN PANEL -->
+  <div class="panel active" id="panel-emoji">
+    <div class="game-card">
+      <div class="section-badge">What comes next?</div>
+      <div class="pattern-row" id="patternRow"></div>
+      <div class="q-label">👇 Pick the missing piece!</div>
+      <div class="options-grid" id="optionsGrid"></div>
+      <div class="feedback" id="emojiFeedback"></div>
+      <button class="next-btn" onclick="newEmojiPattern()">✨ Next Pattern</button>
+    </div>
+  </div>
+
+  <!-- SORT PANEL -->
+  <div class="panel" id="panel-sort">
+    <div class="game-card">
+      <div class="section-badge">Sorting Challenge</div>
+      <div class="sort-instructions" id="sortInstr">Drag each item to the right group!</div>
+      <div class="sort-zones" id="sortZones"></div>
+      <div class="sort-instructions" style="margin-bottom:8px">Items to sort:</div>
+      <div class="sort-pool" id="sortPool"></div>
+      <div style="text-align:center">
+        <button class="check-btn" onclick="checkSort()">✅ Check My Sorting!</button>
+      </div>
+      <div class="feedback" id="sortFeedback"></div>
+    </div>
+  </div>
+
+  <!-- NUMBER SERIES PANEL -->
+  <div class="panel" id="panel-numbers">
+    <div class="game-card">
+      <div class="section-badge">Number Patterns</div>
+      <div id="numSeriesArea"></div>
+      <div style="text-align:center;margin-top:8px">
+        <button class="next-btn" onclick="newNumSeries()" style="background:linear-gradient(135deg,var(--orange),var(--yellow))">🎲 New Series</button>
+      </div>
+      <div class="feedback" id="numFeedback"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── GLOBAL ──────────────────
+let stars = 0, level = 1, streak = 0;
+function addStar(n=1) {
+  stars += n; streak++;
+  document.getElementById('stars').textContent = stars;
+  document.getElementById('streakLbl').textContent = streak;
+  if (stars >= level * 5) { level++; document.getElementById('levelLbl').textContent = level; }
+}
+function resetStreak() { streak = 0; document.getElementById('streakLbl').textContent = 0; }
+
+// ── TABS ──────────────────
+document.querySelectorAll('.tab').forEach(t => {
+  t.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    t.classList.add('active');
+    document.getElementById('panel-' + t.dataset.p).classList.add('active');
+  });
+});
+
+// ═══════════════════════════════════════
+// EMOJI PATTERNS
+// ═══════════════════════════════════════
+const PATTERN_SETS = [
+  { items: ['🐱','🐶'], type: 'AB' },
+  { items: ['🌸','🌟','🍀'], type: 'ABC' },
+  { items: ['🔴','🔵','🔴','🔵'], type: 'ABAB' },
+  { items: ['⭐','⭐','🌙'], type: 'AAB' },
+  { items: ['🦁','🐯','🐻'], type: 'ABC' },
+  { items: ['🍎','🍊','🍋'], type: 'ABC' },
+  { items: ['🚗','🚗','✈️'], type: 'AAB' },
+  { items: ['🎈','🎁','🎈','🎁'], type: 'ABAB' },
+  { items: ['🌈','☀️','🌈','☀️'], type: 'ABAB' },
+  { items: ['🐸','🐸','🦋','🐸','🐸'], type: 'AABAAB' },
+];
+
+const DISTRACTORS = ['🍕','🎸','🌵','🦊','🐙','🎯','🌮','🎪','🔮','💎'];
+
+let currentPattern = null, blankIdx = 0;
+
+function newEmojiPattern() {
+  const ps = PATTERN_SETS[Math.floor(Math.random() * PATTERN_SETS.length)];
+  const seq = [];
+  // generate 7-item sequence
+  let i = 0;
+  while (seq.length < 7) { seq.push(ps.items[i % ps.items.length]); i++; }
+  blankIdx = 4 + Math.floor(Math.random() * 3); // blank in positions 4-6
+  const correctAnswer = seq[blankIdx];
+  currentPattern = { seq, blankIdx, answer: correctAnswer };
+
+  // Render
+  const row = document.getElementById('patternRow');
+  row.innerHTML = '';
+  seq.forEach((item, idx) => {
+    const tile = document.createElement('div');
+    if (idx < blankIdx) {
+      tile.className = 'pat-tile';
+      tile.textContent = item;
+      tile.style.background = `hsl(${idx * 50}, 70%, 92%)`;
+    } else if (idx === blankIdx) {
+      tile.className = 'pat-tile blank';
+      tile.id = 'blankTile';
+      tile.textContent = '?';
+    } else {
+      tile.className = 'pat-tile';
+      tile.textContent = item;
+      tile.style.background = `hsl(${idx * 50}, 70%, 92%)`;
+      tile.style.opacity = '0.4';
+    }
+    row.appendChild(tile);
+    if (idx < seq.length - 1) {
+      const arr = document.createElement('div');
+      arr.className = 'arrow';
+      arr.textContent = '→';
+      row.appendChild(arr);
+    }
+  });
+
+  // Options
+  const opts = new Set([correctAnswer]);
+  while (opts.size < 4) opts.add(DISTRACTORS[Math.floor(Math.random()*DISTRACTORS.length)]);
+  const optArr = [...opts].sort(() => Math.random() - 0.5);
+
+  const grid = document.getElementById('optionsGrid');
+  grid.innerHTML = '';
+  optArr.forEach(o => {
+    const btn = document.createElement('div');
+    btn.className = 'opt';
+    btn.textContent = o;
+    btn.style.background = `hsl(${Math.random()*360}, 60%, 95%)`;
+    btn.onclick = () => checkEmojiOpt(btn, o, correctAnswer);
+    grid.appendChild(btn);
+  });
+  document.getElementById('emojiFeedback').textContent = '';
+}
+
+function checkEmojiOpt(btn, val, correct) {
+  document.querySelectorAll('.opt').forEach(b => b.onclick = null);
+  const blank = document.getElementById('blankTile');
+  if (val === correct) {
+    btn.classList.add('correct');
+    blank.textContent = val;
+    blank.classList.add('correct-ans');
+    blank.style.background = '#d4f5eb';
+    document.getElementById('emojiFeedback').textContent = ['🎉 Perfect!','⭐ You got it!','🌟 Brilliant!','🧠 Smart!'][Math.floor(Math.random()*4)];
+    document.getElementById('emojiFeedback').style.color = '#06d6a0';
+    addStar();
+  } else {
+    btn.classList.add('wrong');
+    blank.classList.add('wrong-ans');
+    setTimeout(() => blank.classList.remove('wrong-ans'), 500);
+    document.getElementById('emojiFeedback').textContent = '🤔 Look at the pattern again!';
+    document.getElementById('emojiFeedback').style.color = '#ff6b6b';
+    resetStreak();
+  }
+}
+
+// ═══════════════════════════════════════
+// SORTING GAME
+// ═══════════════════════════════════════
+const SORT_CHALLENGES = [
+  {
+    title: 'Sort by type!',
+    zones: [
+      { label: '🐾 Animals', emoji: '🐾', items: ['🐱','🐶','🐰','🦊','🐻'] },
+      { label: '🍎 Fruits',  emoji: '🍎', items: ['🍎','🍊','🍋','🍇','🍓'] },
+    ]
+  },
+  {
+    title: 'Sort by where they live!',
+    zones: [
+      { label: '🌊 Sea',   emoji: '🌊', items: ['🐟','🐬','🦈','🐙','🦀'] },
+      { label: '🌲 Land',  emoji: '🌲', items: ['🐘','🦁','🐯','🦒','🐺'] },
+    ]
+  },
+  {
+    title: 'Sort by the sky or ground!',
+    zones: [
+      { label: '☁️ Flies', emoji: '☁️', items: ['✈️','🦅','🚀','🦋','🐦'] },
+      { label: '🛣️ Drives', emoji: '🛣️', items: ['🚗','🚌','🚂','🚲','🛻'] },
+    ]
+  },
+  {
+    title: 'Sort by shape!',
+    zones: [
+      { label: '🔵 Round',   emoji: '🔵', items: ['🌍','🍕','🎱','🍩','🪐'] },
+      { label: '🔺 Pointed', emoji: '🔺', items: ['⭐','🎸','🌵','🗡️','🏔️'] },
+    ]
+  },
+];
+
+let currentSort = null, sortState = {};
+
+function newSortChallenge() {
+  currentSort = SORT_CHALLENGES[Math.floor(Math.random() * SORT_CHALLENGES.length)];
+  sortState = {};
+  currentSort.zones.forEach((z, i) => { sortState[i] = []; });
+
+  document.getElementById('sortInstr').textContent = currentSort.title;
+
+  // Build zones
+  const zonesEl = document.getElementById('sortZones');
+  zonesEl.innerHTML = '';
+  currentSort.zones.forEach((z, i) => {
+    const zone = document.createElement('div');
+    zone.className = 'sort-zone';
+    zone.dataset.zone = i;
+    zone.innerHTML = `<div class="sort-zone-label">${z.emoji} ${z.label.split(' ').slice(1).join(' ')}</div><div class="zone-items" id="zone-${i}"></div>`;
+    zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+    zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+    zone.addEventListener('drop', e => { e.preventDefault(); zone.classList.remove('drag-over'); dropItem(e, i); });
+    zonesEl.appendChild(zone);
+  });
+
+  // Pool — all items shuffled
+  const allItems = currentSort.zones.flatMap(z => z.items).sort(() => Math.random() - 0.5);
+  const pool = document.getElementById('sortPool');
+  pool.innerHTML = '';
+  allItems.forEach(item => {
+    const el = createSortItem(item);
+    pool.appendChild(el);
+  });
+  document.getElementById('sortFeedback').textContent = '';
+}
+
+function createSortItem(emoji) {
+  const el = document.createElement('div');
+  el.className = 'sort-item';
+  el.textContent = emoji;
+  el.draggable = true;
+  el.dataset.item = emoji;
+  el.addEventListener('dragstart', e => {
+    e.dataTransfer.setData('text', emoji);
+    el.classList.add('dragging');
+  });
+  el.addEventListener('dragend', () => el.classList.remove('dragging'));
+  // Touch support
+  let touchStartX, touchStartY;
+  el.addEventListener('touchstart', e => {
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+  }, {passive:true});
+  el.addEventListener('touchend', e => {
+    const dx = Math.abs(e.changedTouches[0].clientX - touchStartX);
+    const dy = Math.abs(e.changedTouches[0].clientY - touchStartY);
+    if (dx < 10 && dy < 10) tapSortItem(el, emoji);
+  });
+  return el;
+}
+
+let selectedSortItem = null;
+function tapSortItem(el, emoji) {
+  if (selectedSortItem === emoji) { selectedSortItem = null; document.querySelectorAll('.sort-item').forEach(e=>e.style.outline=''); return; }
+  selectedSortItem = emoji;
+  document.querySelectorAll('.sort-item').forEach(e=>e.style.outline='');
+  el.style.outline = '3px solid var(--purple)';
+}
+
+document.addEventListener('click', e => {
+  if (selectedSortItem && e.target.closest('.sort-zone')) {
+    const zoneEl = e.target.closest('.sort-zone');
+    const zoneIdx = parseInt(zoneEl.dataset.zone);
+    // Find item in pool or zones
+    let found = document.querySelector(`.sort-item[data-item="${selectedSortItem}"]`);
+    if (found) {
+      document.getElementById('zone-' + zoneIdx).appendChild(found);
+      found.style.outline = '';
+      selectedSortItem = null;
+    }
+  }
+});
+
+function dropItem(e, zoneIdx) {
+  const emoji = e.dataTransfer.getData('text');
+  const item = document.querySelector(`.sort-item[data-item="${emoji}"]`);
+  if (item) document.getElementById('zone-' + zoneIdx).appendChild(item);
+}
+
+function checkSort() {
+  let correct = 0, total = 0;
+  currentSort.zones.forEach((z, i) => {
+    const placed = [...document.getElementById('zone-'+i).querySelectorAll('.sort-item')].map(e=>e.dataset.item);
+    placed.forEach(item => {
+      total++;
+      if (z.items.includes(item)) correct++;
+    });
+  });
+  const poolLeft = document.getElementById('sortPool').querySelectorAll('.sort-item').length;
+  const fb = document.getElementById('sortFeedback');
+  if (poolLeft > 0) { fb.textContent = '🤔 Sort all items first!'; fb.style.color = '#ff6b6b'; return; }
+  if (correct === total) {
+    fb.textContent = `🎉 Perfect sorting! All ${total} items correct!`;
+    fb.style.color = '#06d6a0';
+    addStar(2);
+    setTimeout(newSortChallenge, 1800);
+  } else {
+    fb.textContent = `🤔 ${correct}/${total} correct. Try again!`;
+    fb.style.color = '#ff9f43';
+    resetStreak();
+  }
+}
+
+// ═══════════════════════════════════════
+// NUMBER SERIES
+// ═══════════════════════════════════════
+const NUM_SERIES = [
+  { name: 'Count by 1s',   gen: s => [s, s+1, s+2, '?', s+4], answer: i => i+3 },
+  { name: 'Count by 2s',   gen: s => [s, s+2, s+4, '?', s+8], answer: i => i+6 },
+  { name: 'Count by 5s',   gen: s => [s, s+5, s+10, '?', s+20], answer: i => i+15 },
+  { name: 'Count by 10s',  gen: s => [s, s+10, s+20, '?', s+40], answer: i => i+30 },
+  { name: 'Doubles!',      gen: s => [s, s*2, s*4, '?', s*16], answer: i => i*8 },
+  { name: 'Count backwards!', gen: s => [s+8, s+6, s+4, '?', s], answer: i => i+2 },
+];
+
+let currentNumSeries = null, numAns = 0;
+
+function newNumSeries() {
+  const tpl = NUM_SERIES[Math.floor(Math.random() * NUM_SERIES.length)];
+  const start = Math.floor(Math.random() * 5) + 1;
+  const seq = tpl.gen(start);
+  const blankPos = seq.indexOf('?');
+  numAns = tpl.answer(start);
+
+  document.getElementById('numFeedback').textContent = '';
+
+  const area = document.getElementById('numSeriesArea');
+  area.innerHTML = `
+    <div style="font-size:0.85rem;color:#888;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:12px;text-align:center">${tpl.name}</div>
+    <div class="seq-row" id="seqRow"></div>
+    <div style="text-align:center;margin-top:12px">
+      <input type="number" class="seq-input" id="numInput" placeholder="?" min="0" max="999">
+      <button class="num-seq-check" onclick="checkNumSeries()" style="margin-left:10px">Check ✅</button>
+    </div>
+  `;
+
+  const row = document.getElementById('seqRow');
+  seq.forEach((n, i) => {
+    if (i > 0) { const arr = document.createElement('div'); arr.className='arrow'; arr.textContent='→'; row.appendChild(arr); }
+    const el = document.createElement('div');
+    if (n === '?') { el.className = 'seq-num blank'; el.textContent = '?'; }
+    else           { el.className = 'seq-num'; el.textContent = n; }
+    row.appendChild(el);
+  });
+
+  const inp = document.getElementById('numInput');
+  inp.addEventListener('keydown', e => { if(e.key==='Enter') checkNumSeries(); });
+}
+
+function checkNumSeries() {
+  const inp = document.getElementById('numInput');
+  const val = parseInt(inp.value);
+  const fb = document.getElementById('numFeedback');
+  if (isNaN(val)) { fb.textContent = '✏️ Type your answer!'; fb.style.color='#888'; return; }
+  if (val === numAns) {
+    inp.className = 'seq-input correct';
+    document.querySelector('.seq-num.blank').textContent = val;
+    document.querySelector('.seq-num.blank').style.background = 'linear-gradient(135deg,#06d6a0,#26de81)';
+    fb.textContent = ['🎉 Correct!','⭐ You found it!','🧠 Great thinking!'][Math.floor(Math.random()*3)];
+    fb.style.color = '#06d6a0';
+    addStar(2);
+    setTimeout(newNumSeries, 1600);
+  } else {
+    inp.className = 'seq-input wrong';
+    fb.textContent = `Not quite! The answer is ${numAns}. Look at the pattern!`;
+    fb.style.color = '#ff6b6b';
+    resetStreak();
+    setTimeout(() => { inp.className = 'seq-input'; inp.value = ''; }, 1000);
+  }
+}
+
+// INIT
+newEmojiPattern();
+newSortChallenge();
+newNumSeries();
+</script>
+</body>
+</html>

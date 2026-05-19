@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⏰ Learn to Tell Time!</title>
+<link href="https://fonts.googleapis.com/css2?family=Lobster&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff8ee;--card:#fffdf7;--ink:#2c1a0e;--warm:#e07b39;--soft:#f9c784;--green:#4caf50;--red:#e53935;--blue:#1976d2;--shadow:0 8px 32px rgba(44,26,14,0.12);}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Quicksand',sans-serif;background:var(--bg);min-height:100vh;padding:0 0 60px;background-image:radial-gradient(circle at 80% 20%,rgba(224,123,57,0.07) 0%,transparent 40%),radial-gradient(circle at 20% 80%,rgba(249,199,132,0.10) 0%,transparent 40%);}
+
+header{background:linear-gradient(135deg,#e07b39,#f4a261,#e9c46a);padding:22px 16px 20px;text-align:center;clip-path:polygon(0 0,100% 0,100% 86%,50% 100%,0 86%);margin-bottom:4px;}
+h1{font-family:'Lobster',cursive;font-size:clamp(2.2rem,7vw,3.2rem);color:#fff;text-shadow:3px 3px 0 rgba(0,0,0,0.15);}
+.sub{color:rgba(255,255,255,0.85);font-size:.95rem;font-weight:700;margin-top:4px;}
+
+.tabs{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:18px 16px 10px;}
+.tab{font-family:'Quicksand',sans-serif;font-weight:700;font-size:.9rem;padding:9px 22px;border-radius:50px;border:2.5px solid #fde8d0;background:white;color:#9a7060;cursor:pointer;transition:all .2s;box-shadow:0 3px 10px rgba(0,0,0,.07);}
+.tab.active{background:var(--warm);color:#fff;border-color:var(--warm);box-shadow:0 4px 16px rgba(224,123,57,.35);}
+
+.score-bar{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;padding:8px 12px 12px;}
+.pill{background:white;border-radius:50px;padding:8px 18px;font-weight:700;font-size:.88rem;box-shadow:var(--shadow);color:var(--ink);display:flex;align-items:center;gap:6px;}
+.pill b{color:var(--warm);}
+
+.main{max-width:560px;margin:0 auto;padding:0 16px;}
+
+/* CLOCK */
+.clock-wrap{background:var(--card);border-radius:28px;padding:28px 20px 24px;box-shadow:var(--shadow);text-align:center;margin-bottom:18px;border:2.5px solid #fde8d0;}
+.clock-title{font-family:'Lobster',cursive;font-size:1.4rem;color:var(--warm);margin-bottom:4px;}
+.clock-sub{color:#9a7060;font-size:.85rem;font-weight:600;margin-bottom:20px;}
+
+.clock-svg-wrap{display:inline-block;position:relative;width:min(260px,72vw);height:min(260px,72vw);}
+#clockSvg{width:100%;height:100%;cursor:pointer;}
+
+.digital-display{
+  font-family:'Lobster',cursive;
+  font-size:2.8rem;
+  color:var(--ink);
+  margin:14px 0 6px;
+  letter-spacing:4px;
+  background:linear-gradient(135deg,#fff3e0,#fffde7);
+  border:3px solid #fde8d0;
+  border-radius:16px;
+  padding:8px 24px;
+  display:inline-block;
+}
+
+.time-words{font-size:1.1rem;font-weight:700;color:var(--warm);min-height:28px;margin-bottom:14px;}
+
+/* QUIZ SECTION */
+.quiz-card{background:var(--card);border-radius:28px;padding:24px 20px;box-shadow:var(--shadow);text-align:center;border:2.5px solid #fde8d0;}
+.quiz-prompt{font-family:'Lobster',cursive;font-size:1.5rem;color:var(--ink);margin-bottom:6px;}
+.quiz-sub{color:#9a7060;font-size:.88rem;font-weight:600;margin-bottom:18px;}
+
+.time-options{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;}
+.time-opt{font-family:'Lobster',cursive;font-size:1.5rem;padding:16px 10px;border-radius:18px;border:3px solid #fde8d0;background:white;color:var(--ink);cursor:pointer;transition:all .18s;box-shadow:0 3px 10px rgba(0,0,0,.07);}
+.time-opt:hover{border-color:var(--warm);background:#fff3e0;transform:translateY(-2px);}
+.time-opt.correct{background:#e8f5e9;border-color:var(--green);color:#1b5e20;}
+.time-opt.wrong{background:#ffebee;border-color:var(--red);color:#b71c1c;}
+.feedback{font-size:1.2rem;font-weight:700;min-height:34px;margin-top:10px;transition:all .3s;}
+
+/* SET THE TIME mode */
+.set-prompt{font-family:'Lobster',cursive;font-size:1.5rem;color:var(--warm);margin-bottom:6px;}
+.set-target{font-size:4rem;color:var(--ink);font-family:'Lobster',cursive;margin:8px 0;}
+.set-hint{color:#9a7060;font-size:.9rem;font-weight:600;margin-bottom:18px;}
+.check-btn{font-family:'Lobster',cursive;font-size:1.1rem;padding:13px 40px;border:none;border-radius:50px;background:linear-gradient(135deg,var(--warm),#f4a261);color:#fff;cursor:pointer;box-shadow:0 4px 18px rgba(224,123,57,.35);transition:all .2s;margin-top:10px;}
+.check-btn:hover{transform:scale(1.06);}
+
+/* LEARN MODE */
+.learn-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px;}
+.learn-item{background:var(--card);border-radius:20px;padding:16px 10px;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.08);cursor:pointer;transition:all .2s;border:2.5px solid transparent;}
+.learn-item:hover{transform:translateY(-4px);border-color:var(--warm);}
+.li-clock{font-size:2.2rem;margin-bottom:6px;}
+.li-time{font-family:'Lobster',cursive;font-size:1.3rem;color:var(--ink);}
+.li-label{font-size:.75rem;color:#9a7060;font-weight:700;margin-top:2px;}
+
+.next-btn{font-family:'Lobster',cursive;font-size:1.1rem;padding:13px 40px;border:none;border-radius:50px;background:linear-gradient(135deg,var(--warm),#f4a261);color:#fff;cursor:pointer;box-shadow:0 4px 18px rgba(224,123,57,.35);transition:all .2s;display:block;margin:16px auto 0;}
+.next-btn:hover{transform:scale(1.06);}
+</style>
+</head>
+<body>
+<header><h1>⏰ Tell the Time!</h1><div class="sub">Learn to read a clock!</div></header>
+<div class="score-bar">
+  <div class="pill">⭐ Score <b id="score">0</b></div>
+  <div class="pill">✅ Right <b id="right">0</b></div>
+  <div class="pill">🔥 Streak <b id="streak">0</b></div>
+</div>
+<div class="tabs">
+  <button class="tab active" onclick="setTab('explore',this)">🕐 Explore Clock</button>
+  <button class="tab" onclick="setTab('quiz',this)">🎯 Quiz Me!</button>
+  <button class="tab" onclick="setTab('set',this)">🖐️ Set the Time</button>
+  <button class="tab" onclick="setTab('learn',this)">📖 Learn Times</button>
+</div>
+<div class="main">
+  <div id="tabExplore"></div>
+  <div id="tabQuiz" style="display:none"></div>
+  <div id="tabSet" style="display:none"></div>
+  <div id="tabLearn" style="display:none"></div>
+</div>
+
+<script>
+let score=0,right=0,streak=0;
+const CX=130,CY=130,R=110;
+
+// ── SVG CLOCK ─────────────────────────────────
+function buildClockSVG(h,m,interactive,id){
+  const hAngle=(h%12+m/60)/12*360-90;
+  const mAngle=m/60*360-90;
+  const hRad=hAngle*Math.PI/180;
+  const mRad=mAngle*Math.PI/180;
+  const hx=CX+Math.cos(hRad)*60;
+  const hy=CY+Math.sin(hRad)*60;
+  const mx=CX+Math.cos(mRad)*90;
+  const my=CY+Math.sin(mRad)*90;
+
+  let ticks='';
+  for(let i=0;i<12;i++){
+    const a=(i/12*360-90)*Math.PI/180;
+    const x1=CX+Math.cos(a)*95,y1=CY+Math.sin(a)*95;
+    const x2=CX+Math.cos(a)*105,y2=CY+Math.sin(a)*105;
+    ticks+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ccc" stroke-width="2.5" stroke-linecap="round"/>`;
+  }
+  for(let i=0;i<60;i++){
+    if(i%5===0)continue;
+    const a=(i/60*360-90)*Math.PI/180;
+    const x1=CX+Math.cos(a)*100,y1=CY+Math.sin(a)*100;
+    const x2=CX+Math.cos(a)*105,y2=CY+Math.sin(a)*105;
+    ticks+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#e0d0c0" stroke-width="1"/>`;
+  }
+
+  let nums='';
+  [12,1,2,3,4,5,6,7,8,9,10,11].forEach((n,i)=>{
+    const a=(i/12*360-90)*Math.PI/180;
+    const nx=CX+Math.cos(a)*80,ny=CY+Math.sin(a)*80;
+    nums+=`<text x="${nx}" y="${ny}" text-anchor="middle" dominant-baseline="central" font-size="14" font-family="Lobster,cursive" fill="#5a3020" font-weight="bold">${n}</text>`;
+  });
+
+  return `<svg id="${id||'clk'}" viewBox="0 0 260 260" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+    <defs>
+      <radialGradient id="cg"><stop offset="0%" stop-color="#fffdf5"/><stop offset="100%" stop-color="#fdf0d5"/></radialGradient>
+      <filter id="shadow"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-opacity="0.15"/></filter>
+    </defs>
+    <circle cx="${CX}" cy="${CY}" r="${R}" fill="url(#cg)" stroke="#e8c89a" stroke-width="4" filter="url(#shadow)"/>
+    <circle cx="${CX}" cy="${CY}" r="${R}" fill="none" stroke="#f5d9a8" stroke-width="2"/>
+    ${ticks}${nums}
+    <line id="hHand" x1="${CX}" y1="${CY}" x2="${hx}" y2="${hy}" stroke="#e07b39" stroke-width="7" stroke-linecap="round"/>
+    <line id="mHand" x1="${CX}" y1="${CY}" x2="${mx}" y2="${my}" stroke="#2c1a0e" stroke-width="4.5" stroke-linecap="round"/>
+    <circle cx="${CX}" cy="${CY}" r="8" fill="#e07b39" stroke="#fff" stroke-width="2"/>
+    ${interactive?`<circle cx="${CX}" cy="${CY}" r="${R}" fill="transparent" style="cursor:crosshair" onclick="handleClockClick(event,this)" id="clickZone"/>`:''}
+  </svg>`;
+}
+
+function timeToWords(h,m){
+  const ampm=h<12?'AM':'PM';
+  const h12=h%12||12;
+  if(m===0)return`${h12} o'clock ${ampm}`;
+  if(m===15)return`Quarter past ${h12} ${ampm}`;
+  if(m===30)return`Half past ${h12} ${ampm}`;
+  if(m===45)return`Quarter to ${(h12%12)+1} ${ampm}`;
+  if(m<30)return`${m} minutes past ${h12} ${ampm}`;
+  return`${60-m} minutes to ${(h12%12)+1} ${ampm}`;
+}
+
+function padZ(n){return String(n).padStart(2,'0');}
+
+// ── EXPLORE TAB ───────────────────────────────
+let exploreH=3,exploreM=0,draggingHand=null;
+
+function buildExplore(){
+  document.getElementById('tabExplore').innerHTML=`
+    <div class="clock-wrap">
+      <div class="clock-title">🕐 The Clock</div>
+      <div class="clock-sub">Drag the hands to change the time!</div>
+      <div class="clock-svg-wrap" id="exploreSvgWrap"></div>
+      <div class="digital-display" id="exploreDigital">03:00</div>
+      <div class="time-words" id="exploreWords">3 o'clock AM</div>
+    </div>
+    <div class="quiz-card" style="text-align:left">
+      <div style="font-family:'Lobster',cursive;font-size:1.2rem;color:var(--warm);margin-bottom:10px">📚 How to read a clock:</div>
+      <div style="font-size:.9rem;font-weight:600;color:#5a3020;line-height:1.8">
+        🔴 <b>Short (fat) hand</b> = Hours<br>
+        ⚫ <b>Long (thin) hand</b> = Minutes<br>
+        ⏱️ When long hand points to <b>12</b> = exactly o'clock<br>
+        ⏱️ When long hand points to <b>6</b> = half past (30 minutes)<br>
+        ⏱️ Each number = <b>5 minutes</b> apart
+      </div>
+    </div>
+  `;
+  refreshExploreClock();
+  const wrap=document.getElementById('exploreSvgWrap');
+  wrap.addEventListener('mousedown',startDrag);
+  wrap.addEventListener('touchstart',startDrag,{passive:false});
+  window.addEventListener('mousemove',doDrag);
+  window.addEventListener('touchmove',doDrag,{passive:false});
+  window.addEventListener('mouseup',endDrag);
+  window.addEventListener('touchend',endDrag);
+}
+
+function refreshExploreClock(){
+  const wrap=document.getElementById('exploreSvgWrap');
+  if(!wrap)return;
+  wrap.innerHTML=buildClockSVG(exploreH,exploreM,false,'exploreClk');
+  document.getElementById('exploreDigital').textContent=`${padZ(exploreH)}:${padZ(exploreM)}`;
+  document.getElementById('exploreWords').textContent=timeToWords(exploreH,exploreM);
+  // Re-add drag targets after redraw
+  const svg=wrap.querySelector('svg');
+  if(svg){
+    svg.style.cursor='crosshair';
+    svg.addEventListener('mousedown',startDrag);
+    svg.addEventListener('touchstart',startDrag,{passive:false});
+  }
+}
+
+function getAngleFromEvent(e,wrap){
+  const r=wrap.getBoundingClientRect();
+  const cx=r.left+r.width/2,cy=r.top+r.height/2;
+  const src=e.touches?e.touches[0]:e;
+  const dx=src.clientX-cx,dy=src.clientY-cy;
+  return Math.atan2(dy,dx)*180/Math.PI+90;
+}
+
+function startDrag(e){
+  const wrap=document.getElementById('exploreSvgWrap');
+  if(!wrap)return;
+  const a=((getAngleFromEvent(e,wrap)%360)+360)%360;
+  const hAngle=((exploreH%12+exploreM/60)/12*360+360)%360;
+  const mAngle=(exploreM/60*360+360)%360;
+  const dh=Math.abs(a-hAngle)%360;
+  const dm=Math.abs(a-mAngle)%360;
+  draggingHand=Math.min(dh,360-dh)<Math.min(dm,360-dm)?'h':'m';
+  e.preventDefault();
+}
+
+function doDrag(e){
+  if(!draggingHand)return;
+  e.preventDefault();
+  const wrap=document.getElementById('exploreSvgWrap');
+  if(!wrap)return;
+  const a=((getAngleFromEvent(e,wrap)%360)+360)%360;
+  if(draggingHand==='m'){
+    exploreM=Math.round(a/360*60)%60;
+  } else {
+    const h=Math.round(a/360*12)%12;
+    exploreH=h+(exploreH>=12?12:0);
+  }
+  refreshExploreClock();
+}
+function endDrag(){draggingHand=null;}
+
+// ── QUIZ TAB ──────────────────────────────────
+const QUIZ_TIMES=[[3,0],[6,0],[9,0],[12,0],[1,30],[4,15],[7,45],[2,30],[5,0],[10,15],[8,30],[11,0],[3,45],[6,30],[9,15]];
+let quizH=0,quizM=0,quizAnswered=false,quizScore=0,quizRight=0,quizStreak=0;
+
+function buildQuiz(){
+  document.getElementById('tabQuiz').innerHTML=`<div class="quiz-card" id="quizInner"></div>`;
+  newQuizQ();
+}
+
+function newQuizQ(){
+  quizAnswered=false;
+  const t=QUIZ_TIMES[Math.floor(Math.random()*QUIZ_TIMES.length)];
+  quizH=t[0];quizM=t[1];
+  const wrongs=QUIZ_TIMES.filter(x=>!(x[0]===quizH&&x[1]===quizM));
+  const picks=[t,...wrongs.sort(()=>Math.random()-.5).slice(0,3)].sort(()=>Math.random()-.5);
+  document.getElementById('quizInner').innerHTML=`
+    <div class="quiz-prompt">What time is this?</div>
+    <div class="quiz-sub">Look at the clock and pick the right answer!</div>
+    <div style="display:flex;justify-content:center;margin-bottom:14px">
+      <div style="width:min(200px,55vw);height:min(200px,55vw)">${buildClockSVG(quizH,quizM,false,'quizClk')}</div>
+    </div>
+    <div class="time-options">
+      ${picks.map(p=>`<button class="time-opt" onclick="checkQuizAns(this,${p[0]},${p[1]},${quizH},${quizM})">${padZ(p[0])}:${padZ(p[1])}</button>`).join('')}
+    </div>
+    <div class="feedback" id="qfb"></div>
+    <button class="next-btn" id="qnext" style="display:none" onclick="newQuizQ()">Next ⏩</button>
+  `;
+}
+
+function checkQuizAns(btn,ch,cm,ch2,cm2){
+  if(quizAnswered)return; quizAnswered=true;
+  document.querySelectorAll('.time-opt').forEach(b=>b.onclick=null);
+  const fb=document.getElementById('qfb');
+  if(ch===ch2&&cm===cm2){
+    btn.classList.add('correct');
+    score+=10;right++;streak++;quizRight++;
+    updateHUD();
+    fb.textContent='🎉 Correct! '+timeToWords(ch2,cm2);
+    fb.style.color=getComputedStyle(document.documentElement).getPropertyValue('--green');
+  } else {
+    btn.classList.add('wrong');
+    streak=0;updateHUD();
+    document.querySelectorAll('.time-opt').forEach(b=>{if(b.textContent===`${padZ(ch2)}:${padZ(cm2)}`)b.classList.add('correct');});
+    fb.textContent=`Not quite! It was ${padZ(ch2)}:${padZ(cm2)} — ${timeToWords(ch2,cm2)}`;
+    fb.style.color='#e53935';
+  }
+  document.getElementById('qnext').style.display='block';
+}
+
+// ── SET THE TIME TAB ──────────────────────────
+let setH=12,setM=0,setTargetH=0,setTargetM=0,setDragging=null;
+
+function buildSet(){
+  const t=QUIZ_TIMES[Math.floor(Math.random()*QUIZ_TIMES.length)];
+  setTargetH=t[0];setTargetM=t[1];
+  setH=Math.floor(Math.random()*12)+1;setM=Math.floor(Math.random()*12)*5;
+  document.getElementById('tabSet').innerHTML=`
+    <div class="clock-wrap">
+      <div class="set-prompt">Set the clock to:</div>
+      <div class="set-target">${padZ(setTargetH)}:${padZ(setTargetM)}</div>
+      <div class="set-hint">${timeToWords(setTargetH,setTargetM)} — drag the hands!</div>
+      <div style="display:flex;justify-content:center">
+        <div class="clock-svg-wrap" id="setSvgWrap" style="width:min(240px,68vw);height:min(240px,68vw)"></div>
+      </div>
+      <div style="text-align:center;margin-top:10px;font-family:'Lobster',cursive;font-size:1.5rem;color:var(--ink)" id="setDisplay">${padZ(setH)}:${padZ(setM)}</div>
+      <div class="feedback" id="setFb" style="text-align:center;margin-top:8px"></div>
+      <button class="check-btn" onclick="checkSetTime()">✅ Check!</button>
+    </div>
+  `;
+  refreshSetClock();
+  const wrap=document.getElementById('setSvgWrap');
+  wrap.addEventListener('mousedown',startSetDrag);
+  wrap.addEventListener('touchstart',startSetDrag,{passive:false});
+  window.addEventListener('mousemove',doSetDrag);
+  window.addEventListener('touchmove',doSetDrag,{passive:false});
+  window.addEventListener('mouseup',endSetDrag);
+  window.addEventListener('touchend',endSetDrag);
+}
+
+function refreshSetClock(){
+  const wrap=document.getElementById('setSvgWrap');
+  if(!wrap)return;
+  wrap.innerHTML=buildClockSVG(setH,setM,false,'setClk');
+  const disp=document.getElementById('setDisplay');
+  if(disp)disp.textContent=`${padZ(setH)}:${padZ(setM)}`;
+}
+
+function startSetDrag(e){
+  const wrap=document.getElementById('setSvgWrap');
+  if(!wrap)return;
+  const a=((getAngleFromSvg(e,wrap)%360)+360)%360;
+  const hA=((setH%12+setM/60)/12*360+360)%360;
+  const mA=(setM/60*360+360)%360;
+  const dh=Math.min(Math.abs(a-hA),360-Math.abs(a-hA));
+  const dm=Math.min(Math.abs(a-mA),360-Math.abs(a-mA));
+  setDragging=dh<dm?'h':'m';
+  e.preventDefault();
+}
+function doSetDrag(e){
+  if(!setDragging)return;e.preventDefault();
+  const wrap=document.getElementById('setSvgWrap');if(!wrap)return;
+  const a=((getAngleFromSvg(e,wrap)%360)+360)%360;
+  if(setDragging==='m'){setM=Math.round(a/360*60)%60;}
+  else{const h=Math.round(a/360*12)%12;setH=h+(setH>=12?12:0);}
+  refreshSetClock();
+}
+function endSetDrag(){setDragging=null;}
+
+function getAngleFromSvg(e,wrap){
+  const r=wrap.getBoundingClientRect();
+  const cx=r.left+r.width/2,cy=r.top+r.height/2;
+  const src=e.touches?e.touches[0]:e;
+  return Math.atan2(src.clientY-cy,src.clientX-cx)*180/Math.PI+90;
+}
+
+function checkSetTime(){
+  const fb=document.getElementById('setFb');
+  const mOk=setM===setTargetM;
+  const hOk=(setH%12)===(setTargetH%12);
+  if(mOk&&hOk){
+    fb.textContent='🎉 Perfect! You set the right time!';
+    fb.style.color='#4caf50';
+    score+=15;right++;streak++;updateHUD();
+    setTimeout(buildSet,1600);
+  } else {
+    fb.textContent=`Not quite! Aim for ${padZ(setTargetH)}:${padZ(setTargetM)}. Try again!`;
+    fb.style.color='#e53935';
+    streak=0;updateHUD();
+  }
+}
+
+// ── LEARN TAB ─────────────────────────────────
+function buildLearn(){
+  const times=[[12,0,'12 o\'clock'],[3,0,'3 o\'clock'],[6,0,'6 o\'clock'],[9,0,'9 o\'clock'],[1,30,'Half past 1'],[2,15,'Quarter past 2'],[4,45,'Quarter to 5'],[7,30,'Half past 7'],[10,0,'10 o\'clock'],[5,15,'Quarter past 5']];
+  document.getElementById('tabLearn').innerHTML=`
+    <div class="learn-grid">
+      ${times.map(t=>`
+        <div class="learn-item">
+          <div style="display:flex;justify-content:center;margin-bottom:6px">
+            <div style="width:80px;height:80px">${buildClockSVG(t[0],t[1],false,'l'+t[0]+t[1])}</div>
+          </div>
+          <div class="li-time">${padZ(t[0])}:${padZ(t[1])}</div>
+          <div class="li-label">${t[2]}</div>
+        </div>`).join('')}
+    </div>
+  `;
+}
+
+// ── TABS ──────────────────────────────────────
+function setTab(tab,btn){
+  ['explore','quiz','set','learn'].forEach(t=>{
+    document.getElementById('tab'+t.charAt(0).toUpperCase()+t.slice(1)).style.display='none';
+  });
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab'+tab.charAt(0).toUpperCase()+tab.slice(1)).style.display='block';
+  if(tab==='explore')buildExplore();
+  else if(tab==='quiz')buildQuiz();
+  else if(tab==='set')buildSet();
+  else buildLearn();
+}
+
+function updateHUD(){
+  document.getElementById('score').textContent=score;
+  document.getElementById('right').textContent=right;
+  document.getElementById('streak').textContent=streak;
+}
+
+buildExplore();
+</script>
+</body>
+</html>

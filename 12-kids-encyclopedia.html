@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌍 Wonder World — Kids Encyclopedia</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Lilita+One&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f0f4ff;
+  --card: #ffffff;
+  --ink: #1a1a2e;
+  --muted: #7a7a9a;
+  --shadow: 0 8px 32px rgba(30,30,80,0.10);
+  --radius: 22px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ─── HERO HEADER ─── */
+.hero {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  padding: 28px 16px 80px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='10' cy='10' r='1' fill='white' fill-opacity='0.15'/%3E%3Ccircle cx='30' cy='70' r='1.5' fill='white' fill-opacity='0.1'/%3E%3Ccircle cx='60' cy='20' r='1' fill='white' fill-opacity='0.12'/%3E%3Ccircle cx='80' cy='50' r='2' fill='white' fill-opacity='0.08'/%3E%3Ccircle cx='50' cy='85' r='1' fill='white' fill-opacity='0.15'/%3E%3Ccircle cx='90' cy='15' r='1.5' fill='white' fill-opacity='0.1'/%3E%3C/svg%3E") repeat;
+  pointer-events: none;
+}
+.hero-title {
+  font-family: 'Lilita One', cursive;
+  font-size: clamp(2.4rem, 7vw, 4rem);
+  color: #fff;
+  text-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  position: relative; z-index: 1;
+  letter-spacing: 1px;
+}
+.hero-sub {
+  color: rgba(255,255,255,0.7);
+  font-size: 1.05rem;
+  margin-top: 6px;
+  position: relative; z-index: 1;
+  font-weight: 600;
+}
+.hero-emojis {
+  font-size: 2rem;
+  letter-spacing: 8px;
+  margin: 12px 0 0;
+  position: relative; z-index: 1;
+  animation: float 3s ease-in-out infinite;
+}
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+
+/* ─── SEARCH BAR ─── */
+.search-wrap {
+  max-width: 520px;
+  margin: -32px auto 0;
+  padding: 0 16px;
+  position: relative; z-index: 10;
+}
+.search-box {
+  width: 100%;
+  padding: 16px 52px 16px 20px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  border: none;
+  border-radius: 50px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+  outline: none;
+  color: var(--ink);
+  transition: box-shadow 0.2s;
+}
+.search-box:focus { box-shadow: 0 8px 40px rgba(0,0,0,0.22); }
+.search-icon {
+  position: absolute; right: 32px; top: 50%; transform: translateY(-50%);
+  font-size: 1.3rem; pointer-events: none;
+}
+
+/* ─── CATEGORY TABS ─── */
+.cat-scroll {
+  overflow-x: auto;
+  padding: 24px 16px 8px;
+  scrollbar-width: none;
+}
+.cat-scroll::-webkit-scrollbar { display: none; }
+.cat-row {
+  display: flex;
+  gap: 10px;
+  width: max-content;
+  margin: 0 auto;
+}
+.cat-btn {
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: 0.9rem;
+  padding: 10px 20px;
+  border-radius: 50px;
+  border: 2.5px solid transparent;
+  background: white;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+  display: flex; align-items: center; gap: 6px;
+}
+.cat-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,0.12); }
+.cat-btn.active {
+  color: white !important;
+  border-color: transparent;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+}
+
+/* ─── MAIN GRID ─── */
+.main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 16px 16px 60px;
+}
+.section-title {
+  font-family: 'Lilita One', cursive;
+  font-size: 1.6rem;
+  color: var(--ink);
+  margin: 12px 0 16px;
+  display: flex; align-items: center; gap: 10px;
+}
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 14px;
+}
+
+/* ─── ENCYCLOPEDIA CARD ─── */
+.enc-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: all 0.22s;
+  border: 2.5px solid transparent;
+  position: relative;
+}
+.enc-card:hover {
+  transform: translateY(-6px) scale(1.02);
+  box-shadow: 0 16px 40px rgba(0,0,0,0.15);
+}
+.card-visual {
+  height: 110px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: clamp(3rem, 8vw, 4rem);
+  position: relative;
+  overflow: hidden;
+}
+.card-visual::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: inherit;
+  opacity: 0.08;
+}
+.card-body { padding: 12px 13px 14px; }
+.card-name {
+  font-family: 'Lilita One', cursive;
+  font-size: 1rem;
+  color: var(--ink);
+  margin-bottom: 3px;
+}
+.card-tagline {
+  font-size: 0.75rem;
+  color: var(--muted);
+  font-weight: 700;
+  line-height: 1.4;
+}
+.card-badge {
+  position: absolute;
+  top: 8px; right: 8px;
+  font-size: 0.65rem;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 50px;
+  color: white;
+  letter-spacing: 0.5px;
+}
+
+/* ─── DETAIL MODAL ─── */
+.overlay {
+  position: fixed; inset: 0;
+  background: rgba(10,10,30,0.8);
+  z-index: 200;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  backdrop-filter: blur(6px);
+  overflow-y: auto;
+}
+.overlay.open { display: flex; }
+
+.detail-modal {
+  background: white;
+  border-radius: 28px;
+  max-width: 560px;
+  width: 100%;
+  overflow: hidden;
+  box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+  margin: auto;
+  animation: modalPop 0.3s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes modalPop { from{transform:scale(0.85);opacity:0} to{transform:scale(1);opacity:1} }
+
+.modal-hero {
+  height: 180px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 7rem;
+  position: relative;
+}
+.modal-close {
+  position: absolute; top: 14px; right: 14px;
+  width: 36px; height: 36px;
+  border-radius: 50%; border: none;
+  background: rgba(0,0,0,0.2);
+  color: white;
+  font-size: 1rem;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.18s;
+  z-index: 5;
+}
+.modal-close:hover { background: rgba(0,0,0,0.4); transform: scale(1.1); }
+
+.modal-body { padding: 22px 22px 28px; }
+.modal-name {
+  font-family: 'Lilita One', cursive;
+  font-size: 1.9rem;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+.modal-cat-tag {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 800;
+  padding: 3px 12px;
+  border-radius: 50px;
+  color: white;
+  margin-bottom: 14px;
+  letter-spacing: 0.5px;
+}
+
+.modal-desc {
+  font-size: 1rem;
+  color: #444;
+  line-height: 1.7;
+  margin-bottom: 18px;
+  font-weight: 600;
+}
+
+.fact-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.fact-box {
+  border-radius: 14px;
+  padding: 12px 14px;
+  background: #f8f9ff;
+}
+.fact-label {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.fact-val {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.fun-facts {
+  border-radius: 16px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+}
+.fun-facts-title {
+  font-family: 'Lilita One', cursive;
+  font-size: 1rem;
+  margin-bottom: 10px;
+}
+.fun-fact-item {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #444;
+  padding: 4px 0;
+  display: flex; gap: 8px; align-items: flex-start;
+  line-height: 1.5;
+}
+
+.quiz-section {
+  background: #f0f4ff;
+  border-radius: 16px;
+  padding: 14px 16px;
+}
+.quiz-q { font-size: 0.95rem; font-weight: 800; color: var(--ink); margin-bottom: 10px; }
+.quiz-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.quiz-opt {
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 800;
+  padding: 8px 16px;
+  border-radius: 50px;
+  border: 2px solid #d0d5ff;
+  background: white;
+  cursor: pointer;
+  transition: all 0.18s;
+  color: var(--ink);
+}
+.quiz-opt:hover { border-color: #667eea; background: #f0f4ff; }
+.quiz-opt.correct { background: #d4f5eb; border-color: #06d6a0; color: #065f46; }
+.quiz-opt.wrong   { background: #ffe0e0; border-color: #ff6b6b; color: #991b1b; }
+
+/* ─── NO RESULTS ─── */
+.no-results {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--muted);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.no-results .big { font-size: 4rem; display: block; margin-bottom: 12px; }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-title">🌍 Wonder World</div>
+  <div class="hero-sub">A Kid's Encyclopedia of Amazing Things!</div>
+  <div class="hero-emojis">🪐 🦋 🐦 🚗 🌸 🌊</div>
+</div>
+
+<!-- SEARCH -->
+<div class="search-wrap">
+  <input class="search-box" type="text" id="searchBox" placeholder="🔍  Search anything... planets, lions, cars..." oninput="filterCards()">
+  <span class="search-icon">🔍</span>
+</div>
+
+<!-- CATEGORY TABS -->
+<div class="cat-scroll">
+  <div class="cat-row" id="catRow"></div>
+</div>
+
+<!-- CARDS -->
+<div class="main">
+  <div class="section-title" id="sectionTitle">🌟 All Topics</div>
+  <div class="cards-grid" id="cardsGrid"></div>
+  <div class="no-results" id="noResults" style="display:none">
+    <span class="big">🤔</span>
+    Hmm, nothing found! Try a different search.
+  </div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="overlay" id="overlay" onclick="closeModal(event)">
+  <div class="detail-modal" id="detailModal"></div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════
+// ENCYCLOPEDIA DATA
+// ══════════════════════════════════════════════════════════
+const CATEGORIES = [
+  { id:'all',        label:'🌟 All',        color:'#667eea', bg:'linear-gradient(135deg,#667eea,#764ba2)' },
+  { id:'planets',    label:'🪐 Planets',    color:'#0f3460', bg:'linear-gradient(135deg,#0f3460,#533483)' },
+  { id:'animals',    label:'🦁 Animals',    color:'#e67e22', bg:'linear-gradient(135deg,#e67e22,#d35400)' },
+  { id:'birds',      label:'🐦 Birds',      color:'#16a085', bg:'linear-gradient(135deg,#16a085,#1abc9c)' },
+  { id:'butterflies',label:'🦋 Butterflies',color:'#8e44ad', bg:'linear-gradient(135deg,#8e44ad,#e91e8c)' },
+  { id:'cars',       label:'🚗 Cars',       color:'#e74c3c', bg:'linear-gradient(135deg,#e74c3c,#c0392b)' },
+  { id:'nature',     label:'🌿 Nature',     color:'#27ae60', bg:'linear-gradient(135deg,#27ae60,#2ecc71)' },
+  { id:'weather',    label:'⛅ Weather',    color:'#2980b9', bg:'linear-gradient(135deg,#2980b9,#3498db)' },
+  { id:'fruits',     label:'🍎 Fruits',     color:'#e91e63', bg:'linear-gradient(135deg,#e91e63,#ff5722)' },
+  { id:'ocean',      label:'🌊 Ocean',      color:'#0288d1', bg:'linear-gradient(135deg,#0288d1,#26c6da)' },
+  { id:'body',       label:'🫀 Our Body',   color:'#c0392b', bg:'linear-gradient(135deg,#c0392b,#e74c3c)' },
+];
+
+const DATA = [
+  // ── PLANETS ──────────────────────────────────────────
+  { id:'sun', cat:'planets', emoji:'☀️', name:'The Sun', tagline:'Our star — the center of everything!',
+    bg:'linear-gradient(135deg,#f7971e,#ffd200)', badge:'⭐ Star',
+    desc:'The Sun is a huge ball of hot gas at the center of our Solar System. It gives light and warmth to Earth. Without the Sun, there would be no life on our planet!',
+    facts:{ Size:'1.3 million Earths fit inside!', Distance:'150 million km away', Age:'4.6 billion years old', Temp:'5,500°C on surface' },
+    funfacts:['Light from the Sun takes 8 minutes to reach Earth','The Sun is 99.8% of all matter in our solar system!','Solar flares shoot huge jets of hot gas into space'],
+    quiz:{ q:'How long does sunlight take to reach Earth?', opts:['2 seconds','8 minutes','1 hour','1 day'], ans:1 }
+  },
+  { id:'mercury', cat:'planets', emoji:'⚫', name:'Mercury', tagline:'Closest planet to the Sun!',
+    bg:'linear-gradient(135deg,#bdc3c7,#95a5a6)', badge:'🪐 Planet',
+    desc:'Mercury is the smallest planet and the closest to the Sun. It has almost no atmosphere, so daytime is super hot and nighttime is freezing cold!',
+    facts:{ Size:'Smallest planet', Moons:'None', Day:'59 Earth days long', Year:'88 Earth days' },
+    funfacts:['Mercury has the biggest craters in the solar system','A year on Mercury is shorter than a day on Mercury!','Temperature swings from -180°C to +430°C'],
+    quiz:{ q:'How many moons does Mercury have?', opts:['0','1','2','4'], ans:0 }
+  },
+  { id:'venus', cat:'planets', emoji:'🟡', name:'Venus', tagline:'The hottest planet — hotter than Mercury!',
+    bg:'linear-gradient(135deg,#f6d365,#fda085)', badge:'🪐 Planet',
+    desc:'Venus is the second planet from the Sun and the brightest object in our night sky after the Moon. It spins backwards compared to most planets!',
+    facts:{ Temp:'462°C — hottest planet!', Moons:'None', Size:'Almost same as Earth', Spin:'Backwards!' },
+    funfacts:['Venus is sometimes called Earth\'s twin because they\'re similar in size','A day on Venus is longer than a year on Venus!','Its thick clouds trap heat like a blanket'],
+    quiz:{ q:'What makes Venus the hottest planet?', opts:['It\'s closest to the Sun','Its thick clouds trap heat','It has lots of volcanoes','Its red color'], ans:1 }
+  },
+  { id:'earth', cat:'planets', emoji:'🌍', name:'Earth', tagline:'Our beautiful home planet!',
+    bg:'linear-gradient(135deg,#43e97b,#38f9d7)', badge:'🏠 Home',
+    desc:'Earth is the third planet from the Sun and the only known planet with life. It has liquid water, perfect temperatures, and an atmosphere that protects us!',
+    facts:{ Moons:'1 (The Moon)', Water:'71% of surface', Age:'4.5 billion years', Humans:'8 billion people!' },
+    funfacts:['Earth is the densest planet in the solar system','Our atmosphere is 78% nitrogen and 21% oxygen','Earth travels at 107,000 km/h around the Sun!'],
+    quiz:{ q:'How much of Earth\'s surface is covered in water?', opts:['30%','50%','71%','90%'], ans:2 }
+  },
+  { id:'mars', cat:'planets', emoji:'🔴', name:'Mars', tagline:'The Red Planet — dusty and cold!',
+    bg:'linear-gradient(135deg,#ff6b6b,#ee0979)', badge:'🪐 Planet',
+    desc:'Mars is the fourth planet from the Sun. It is called the Red Planet because of iron oxide (rust) on its surface. Mars has the tallest volcano in the Solar System!',
+    facts:{ Moons:'2 (Phobos & Deimos)', Temp:'-60°C average', Day:'24 hours 37 mins', Volcano:'Olympus Mons — 22 km tall!' },
+    funfacts:['Mars has the biggest dust storms in the solar system','Scientists have sent rovers to explore Mars','One day, humans might live on Mars!'],
+    quiz:{ q:'Why is Mars called the Red Planet?', opts:['It has red oceans','Iron rust on its surface','Red clouds','Red sunsets'], ans:1 }
+  },
+  { id:'jupiter', cat:'planets', emoji:'🟠', name:'Jupiter', tagline:'The biggest planet — a giant storm!',
+    bg:'linear-gradient(135deg,#f7971e,#ffd200)', badge:'🪐 Planet',
+    desc:'Jupiter is the largest planet in our Solar System. The Great Red Spot is a giant storm bigger than Earth that has been going for 350+ years!',
+    facts:{ Size:'Largest planet!', Moons:'95 known moons', Storm:'Great Red Spot', Day:'10 hours long' },
+    funfacts:['1,300 Earths could fit inside Jupiter!','Jupiter has a faint ring system too','Its moon Europa might have liquid water under its ice'],
+    quiz:{ q:'What is the Great Red Spot on Jupiter?', opts:['A volcano','A giant storm','A red ocean','A crater'], ans:1 }
+  },
+  { id:'saturn', cat:'planets', emoji:'🪐', name:'Saturn', tagline:'The ringed planet — beautiful rings!',
+    bg:'linear-gradient(135deg,#f6d365,#fda085)', badge:'🪐 Planet',
+    desc:'Saturn is famous for its stunning rings made of ice and rock. It is so light that it would float on water if there was an ocean big enough!',
+    facts:{ Rings:'Made of ice & rock', Moons:'146 known moons', Float:'Less dense than water!', Day:'10.7 hours' },
+    funfacts:['Saturn\'s rings are 282,000 km wide but only 1 km thick!','Titan, Saturn\'s moon, has lakes of liquid methane','Saturn is the 6th planet from the Sun'],
+    quiz:{ q:'What are Saturn\'s rings made of?', opts:['Gas','Ice and rock','Metal','Clouds'], ans:1 }
+  },
+  { id:'uranus', cat:'planets', emoji:'🔵', name:'Uranus', tagline:'The tilted planet — rolls on its side!',
+    bg:'linear-gradient(135deg,#43e97b,#38f9d7)', badge:'🪐 Planet',
+    desc:'Uranus is the seventh planet and is unique because it rotates on its side! It is an ice giant with very cold temperatures and faint rings.',
+    facts:{ Tilt:'98 degrees — on its side!', Moons:'27 known moons', Temp:'-224°C — very cold!', Color:'Blue-green (methane)' },
+    funfacts:['Uranus\'s seasons last 21 Earth years each!','It was the first planet discovered with a telescope','Uranus has 13 known rings'],
+    quiz:{ q:'What is special about Uranus\'s spin?', opts:['It spins very fast','It spins on its side','It spins backwards','It doesn\'t spin'], ans:1 }
+  },
+  { id:'neptune', cat:'planets', emoji:'🌀', name:'Neptune', tagline:'The windiest planet — farthest away!',
+    bg:'linear-gradient(135deg,#0575e6,#021b79)', badge:'🪐 Planet',
+    desc:'Neptune is the farthest planet from the Sun. It has the strongest winds in the solar system — over 2,100 km/h! Its blue color comes from methane gas.',
+    facts:{ Winds:'2,100 km/h — strongest!', Moons:'16 known moons', Year:'165 Earth years', Color:'Deep blue' },
+    funfacts:['Neptune was discovered by math before it was seen through a telescope!','Its moon Triton orbits backwards','One year on Neptune = 165 Earth years!'],
+    quiz:{ q:'How long is one year on Neptune?', opts:['12 Earth years','30 Earth years','165 Earth years','365 days'], ans:2 }
+  },
+
+  // ── ANIMALS ──────────────────────────────────────────
+  { id:'lion', cat:'animals', emoji:'🦁', name:'Lion', tagline:'The King of the Jungle!',
+    bg:'linear-gradient(135deg,#f6d365,#fda085)', badge:'🐾 Mammal',
+    desc:'Lions are the only big cats that live in groups called prides. The male lion has a magnificent mane. Lions are apex predators — they are at the top of the food chain!',
+    facts:{ Group:'A pride', Baby:'Called a cub', Sleep:'20 hours a day!', Sound:'A roar heard 8 km away!' },
+    funfacts:['Only male lions have manes','Female lions do most of the hunting','A lion\'s roar can be heard 8 kilometers away!'],
+    quiz:{ q:'What is a group of lions called?', opts:['A pack','A herd','A pride','A flock'], ans:2 }
+  },
+  { id:'elephant', cat:'animals', emoji:'🐘', name:'Elephant', tagline:'The largest land animal on Earth!',
+    bg:'linear-gradient(135deg,#bdc3c7,#95a5a6)', badge:'🐾 Mammal',
+    desc:'Elephants are the largest animals that live on land. They use their long trunks to pick up food, drink water, and even give themselves a shower! Elephants never forget — they have amazing memories.',
+    facts:{ Weight:'Up to 6,000 kg!', Trunk:'Has 40,000 muscles!', Baby:'Calf (biggest baby!)', Memory:'Never forget' },
+    funfacts:['Elephants communicate through low rumbles we can\'t hear!','Baby elephants weigh 120 kg at birth!','Elephants use their ears like fans to cool down'],
+    quiz:{ q:'How many muscles does an elephant\'s trunk have?', opts:['100','1,000','10,000','40,000'], ans:3 }
+  },
+  { id:'dolphin', cat:'animals', emoji:'🐬', name:'Dolphin', tagline:'Super smart ocean acrobat!',
+    bg:'linear-gradient(135deg,#48c6ef,#6f86d6)', badge:'🐾 Mammal',
+    desc:'Dolphins are one of the most intelligent animals on Earth. They live in the ocean but breathe air like us. They use a special ability called echolocation to find food!',
+    facts:{ Group:'A pod', Brain:'Very similar to humans!', Speed:'30 km/h', Sleep:'Half brain at a time!' },
+    funfacts:['Dolphins sleep with one eye open!','They have names for each other — unique whistles','Dolphins can recognize themselves in mirrors'],
+    quiz:{ q:'What do dolphins use to find food?', opts:['Smell','Echolocation (sound)','Eyesight','Taste'], ans:1 }
+  },
+  { id:'penguin', cat:'animals', emoji:'🐧', name:'Penguin', tagline:'A bird that swims but cannot fly!',
+    bg:'linear-gradient(135deg,#2c3e50,#4ca1af)', badge:'🐾 Bird',
+    desc:'Penguins are birds that live in cold places like Antarctica. Their wings became flippers for swimming. They are excellent swimmers and can dive very deep!',
+    facts:{ Home:'Antarctica & South Pole', Speed:'25 km/h swimming', Baby:'Called a chick', Group:'A colony' },
+    funfacts:['Penguins huddle together to keep warm in -50°C winds!','Emperor penguins are the tallest, up to 1.2m!','Male penguins keep the egg warm on their feet'],
+    quiz:{ q:'What are penguin wings good for?', opts:['Flying','Swimming','Running','Climbing'], ans:1 }
+  },
+  { id:'giraffe', cat:'animals', emoji:'🦒', name:'Giraffe', tagline:'The tallest animal on Earth!',
+    bg:'linear-gradient(135deg,#f7971e,#ffd200)', badge:'🐾 Mammal',
+    desc:'Giraffes are the tallest animals in the world! Their long necks help them reach leaves high in the trees. Even baby giraffes are taller than most people at birth!',
+    facts:{ Height:'Up to 6 meters!', Neck:'Up to 2m long', Tongue:'50cm — dark purple!', Sleep:'Only 30 mins a day' },
+    funfacts:['A giraffe\'s tongue is purplish-black to protect from sunburn!','They only sleep about 30 minutes a day','Giraffes can run at 56 km/h!'],
+    quiz:{ q:'How tall can a giraffe grow?', opts:['3 meters','4 meters','6 meters','8 meters'], ans:2 }
+  },
+
+  // ── BIRDS ──────────────────────────────────────────
+  { id:'eagle', cat:'birds', emoji:'🦅', name:'Eagle', tagline:'The king of the skies!',
+    bg:'linear-gradient(135deg,#834d9b,#d04ed6)', badge:'🐦 Bird',
+    desc:'Eagles are powerful birds of prey with incredible eyesight. They can spot a rabbit from 3 km away! Eagles build huge nests called eyries at the top of tall trees or cliffs.',
+    facts:{ Eyesight:'5x better than humans!', Wingspan:'Up to 2.4 meters', Nest:'Called an eyrie', Speed:'Dive at 200+ km/h' },
+    funfacts:['Eagles mate for life and use the same nest every year','The Bald Eagle is the symbol of the USA','Eagle nests can weigh over 1,000 kg!'],
+    quiz:{ q:'What is an eagle\'s nest called?', opts:['A den','An eyrie','A burrow','A lodge'], ans:1 }
+  },
+  { id:'flamingo', cat:'birds', emoji:'🦩', name:'Flamingo', tagline:'The pink bird that stands on one leg!',
+    bg:'linear-gradient(135deg,#ff9a9e,#fecfef)', badge:'🐦 Bird',
+    desc:'Flamingos get their bright pink color from the shrimp and algae they eat! Baby flamingos are born white and turn pink as they grow. They often stand on one leg to stay warm!',
+    facts:{ Color:'From shrimp they eat!', Baby:'Born white & grey', Group:'A flamboyance', Height:'Up to 1.2 meters' },
+    funfacts:['A group of flamingos is called a flamboyance!','Flamingos eat with their heads upside down!','They can live up to 40 years'],
+    quiz:{ q:'Why are flamingos pink?', opts:['They are born pink','From the food they eat','From sunlight','From the water'], ans:1 }
+  },
+  { id:'owl', cat:'birds', emoji:'🦉', name:'Owl', tagline:'The wise night hunter!',
+    bg:'linear-gradient(135deg,#5f2c82,#49a09d)', badge:'🐦 Bird',
+    desc:'Owls are nocturnal birds — they hunt at night! They have special eyes that can see in the dark and can rotate their heads nearly 270 degrees. They fly almost silently!',
+    facts:{ Vision:'Night vision & wide angle', Head:'Turns 270 degrees!', Fly:'Almost silent!', Group:'A parliament' },
+    funfacts:['A group of owls is called a parliament!','Owls can\'t move their eyeballs — only their head turns','An owl has three eyelids!'],
+    quiz:{ q:'What is a group of owls called?', opts:['A flock','A colony','A parliament','A herd'], ans:2 }
+  },
+  { id:'parrot', cat:'birds', emoji:'🦜', name:'Parrot', tagline:'The colourful talking bird!',
+    bg:'linear-gradient(135deg,#11998e,#38ef7d)', badge:'🐦 Bird',
+    desc:'Parrots are famous for their ability to mimic human speech and sounds! They are very intelligent and social birds. African Grey Parrots can understand and use words meaningfully!',
+    facts:{ Lifespan:'Some live 80 years!', Brain:'Very clever!', Colors:'Many bright colors', Group:'A pandemonium' },
+    funfacts:['Some parrots can learn over 100 words!','Parrots use their feet like hands to hold food','A group of parrots is called a pandemonium!'],
+    quiz:{ q:'What are parrots famous for?', opts:['Fast running','Mimicking speech','Deep diving','Building dams'], ans:1 }
+  },
+
+  // ── BUTTERFLIES ──────────────────────────────────────────
+  { id:'monarch', cat:'butterflies', emoji:'🦋', name:'Monarch Butterfly', tagline:'The great migrating traveller!',
+    bg:'linear-gradient(135deg,#f7971e,#ffd200)', badge:'🦋 Butterfly',
+    desc:'The Monarch is one of the most famous butterflies. Every year, millions of them fly up to 4,500 km from Canada to Mexico for winter — one of nature\'s greatest migrations!',
+    facts:{ Wings:'Orange with black edges', Migration:'4,500 km journey!', Lifespan:'2-6 weeks (migrants: 8 months)', Poison:'Toxic to birds!' },
+    funfacts:['Monarch butterflies taste with their feet!','They navigate using the Sun like a compass','Baby caterpillars eat only milkweed plants'],
+    quiz:{ q:'How far do Monarch butterflies migrate?', opts:['100 km','500 km','4,500 km','10,000 km'], ans:2 }
+  },
+  { id:'swallowtail', cat:'butterflies', emoji:'🦋', name:'Swallowtail', tagline:'The royal butterfly with tail wings!',
+    bg:'linear-gradient(135deg,#667eea,#764ba2)', badge:'🦋 Butterfly',
+    desc:'Swallowtails are large, beautiful butterflies named for the tail-like extensions on their hind wings. They are found on every continent except Antarctica!',
+    facts:{ Size:'Can be 16 cm wide!', Wings:'Have "tails"', Found:'Every continent', Colors:'Yellow, black, blue' },
+    funfacts:['Some swallowtails mimic poisonous butterflies to stay safe!','Their caterpillars look like bird droppings for camouflage','They can fly at 20 km/h'],
+    quiz:{ q:'How do swallowtails get their name?', opts:['From their swift flying','From tail-shaped wing extensions','From a person named Swallowtail','From their tail feathers'], ans:1 }
+  },
+  { id:'metamorphosis', cat:'butterflies', emoji:'🐛', name:'How Butterflies Grow', tagline:'The magical 4-stage life cycle!',
+    bg:'linear-gradient(135deg,#a8edea,#fed6e3)', badge:'🔬 Science',
+    desc:'Butterflies go through 4 incredible stages called metamorphosis: egg → caterpillar → chrysalis → butterfly. Inside the chrysalis, the caterpillar completely transforms!',
+    facts:{ Stage1:'Tiny egg on a leaf', Stage2:'Caterpillar (larva)', Stage3:'Chrysalis (pupa)', Stage4:'Beautiful butterfly!' },
+    funfacts:['Inside the chrysalis, the caterpillar basically melts and reforms!','Some butterflies spend winter as chrysalis','A caterpillar increases its mass 1,000 times!'],
+    quiz:{ q:'What is the 3rd stage of a butterfly\'s life?', opts:['Egg','Caterpillar','Chrysalis','Butterfly'], ans:2 }
+  },
+
+  // ── CARS ──────────────────────────────────────────
+  { id:'ferrari', cat:'cars', emoji:'🏎️', name:'Ferrari', tagline:'The fastest Italian sports car!',
+    bg:'linear-gradient(135deg,#e74c3c,#c0392b)', badge:'🏎️ Supercar',
+    desc:'Ferrari is a famous Italian car company known for super fast, bright red sports cars. The prancing horse logo is recognized all over the world. Ferraris are driven in Formula 1 races!',
+    facts:{ Founded:'1947 in Italy', Color:'Famous for red', Logo:'Prancing horse 🐎', Speed:'Up to 340 km/h!' },
+    funfacts:['Ferrari\'s famous red color is called "Rosso Corsa" — Racing Red!','The prancing horse logo came from a WWI fighter pilot','Ferrari makes only about 14,000 cars a year'],
+    quiz:{ q:'What animal is on the Ferrari logo?', opts:['Lion','Bull','Horse','Eagle'], ans:2 }
+  },
+  { id:'lamborghini', cat:'cars', emoji:'🏎️', name:'Lamborghini', tagline:'The bull-logo supercar from Italy!',
+    bg:'linear-gradient(135deg,#f7971e,#ffd200)', badge:'🏎️ Supercar',
+    desc:'Lamborghini is another famous Italian sports car maker. Their logo is a charging bull. Their cars have doors that open upward like wings — called scissor doors!',
+    facts:{ Founded:'1963 in Italy', Logo:'Charging bull 🐂', Doors:'Open upward!', Speed:'Up to 350 km/h' },
+    funfacts:['Lamborghini was originally started by a tractor maker!','The cars are named after famous fighting bulls','Their HQ is in Sant\'Agata Bolognese, Italy'],
+    quiz:{ q:'What is special about Lamborghini\'s doors?', opts:['They slide sideways','They open upward','They fold in','They disappear'], ans:1 }
+  },
+  { id:'tesla', cat:'cars', emoji:'⚡', name:'Tesla', tagline:'The electric car of the future!',
+    bg:'linear-gradient(135deg,#0575e6,#021b79)', badge:'⚡ Electric',
+    desc:'Tesla makes electric cars that run entirely on batteries — no petrol needed! They are very fast and friendly to the environment. Tesla cars can even drive themselves!',
+    facts:{ Power:'100% electric!', Speed:'0-100 in 2 seconds!', Range:'600+ km per charge', Autopilot:'Semi-self-driving!' },
+    funfacts:['Tesla\'s Model S Plaid is one of the fastest production cars ever built!','Tesla cars get software updates like a phone','You charge a Tesla like charging your phone!'],
+    quiz:{ q:'What powers a Tesla car?', opts:['Petrol','Diesel','Electricity','Hydrogen'], ans:2 }
+  },
+  { id:'truck', cat:'cars', emoji:'🚛', name:'Big Truck', tagline:'The giant vehicle that delivers everything!',
+    bg:'linear-gradient(135deg,#5f5f5f,#2d2d2d)', badge:'🚛 Vehicle',
+    desc:'Big trucks (also called lorries or semi-trucks) carry goods across the country. They can pull huge loads weighing up to 40,000 kg! The driver lives in a small cabin for long journeys.',
+    facts:{ Weight:'Up to 40,000 kg!', Wheels:'18 wheels!', Cabin:'Has a bed inside', Distance:'Drive 800+ km a day' },
+    funfacts:['An 18-wheeler truck has 18 individual wheels!','Truck drivers use special lingo on their radios','Some trucks are longer than 25 meters!'],
+    quiz:{ q:'How many wheels does an 18-wheeler truck have?', opts:['8','12','18','24'], ans:2 }
+  },
+  { id:'ambulance', cat:'cars', emoji:'🚑', name:'Ambulance', tagline:'The life-saving emergency vehicle!',
+    bg:'linear-gradient(135deg,#e74c3c,#ff6b6b)', badge:'🚑 Emergency',
+    desc:'Ambulances are special vehicles that rush sick or injured people to the hospital very quickly. They have flashing lights and loud sirens so other cars move out of the way!',
+    facts:{ Color:'White with red cross', Sound:'Siren to clear traffic', Inside:'A mini hospital!', Speed:'Fast with siren priority' },
+    funfacts:['The word AMBULANCE is written backwards on the front so drivers can read it in their mirror!','Ambulances carry defibrillators to restart hearts','Paramedics are specially trained medical staff'],
+    quiz:{ q:'Why is AMBULANCE written backwards on the front?', opts:['Looks cool','Drivers can read it in mirror','Tradition','Easier to paint'], ans:1 }
+  },
+
+  // ── NATURE ──────────────────────────────────────────
+  { id:'rainbow', cat:'nature', emoji:'🌈', name:'Rainbow', tagline:'Light turned into all the colors!',
+    bg:'linear-gradient(135deg,#f7971e,#ffd200,#38ef7d,#48c6ef,#834d9b)', badge:'🌈 Weather',
+    desc:'Rainbows appear when sunlight passes through raindrops. The water bends and splits the white light into 7 beautiful colors. You always see a rainbow opposite to the Sun!',
+    facts:{ Colors:'7: Red,Orange,Yellow,Green,Blue,Indigo,Violet', Shape:'Actually a full circle!', Cause:'Sunlight + raindrops', Opposite:'Always opposite the Sun' },
+    funfacts:['Rainbows are actually full circles! We only see half from the ground','No two people see exactly the same rainbow','Double rainbows happen when light bounces twice!'],
+    quiz:{ q:'How many colors are in a rainbow?', opts:['5','6','7','8'], ans:2 }
+  },
+  { id:'volcano', cat:'nature', emoji:'🌋', name:'Volcano', tagline:'A mountain that breathes fire!',
+    bg:'linear-gradient(135deg,#eb3349,#f45c43)', badge:'🌍 Geology',
+    desc:'Volcanoes are openings in the Earth\'s surface where hot liquid rock called magma bursts out. When it flows down the mountain it is called lava. Volcanoes can create new islands!',
+    facts:{ Lava:'Can be 1200°C!', Magma:'Hot rock underground', Ash:'Can cloud the whole sky', Islands:'Hawaii was formed by volcanoes!' },
+    funfacts:['There are over 1,500 active volcanoes on Earth','The deepest volcanoes are underwater!','Volcano ash makes soil very fertile and good for farming'],
+    quiz:{ q:'What is magma called when it comes out of a volcano?', opts:['Steam','Lava','Ash','Gas'], ans:1 }
+  },
+  { id:'tree', cat:'nature', emoji:'🌳', name:'Trees', tagline:'The lungs of our planet!',
+    bg:'linear-gradient(135deg,#27ae60,#2ecc71)', badge:'🌿 Plant',
+    desc:'Trees are the tallest plants and produce the oxygen we breathe! They also store carbon dioxide, provide homes for animals, and give us shade, food, and wood.',
+    facts:{ Oxygen:'1 tree = oxygen for 2 people/year', Age:'Some live 5,000+ years!', Roots:'Can spread very wide', Tallest:'Coast Redwood — 116m!' },
+    funfacts:['Trees communicate with each other through roots and fungi!','The oldest tree on Earth is over 5,000 years old','There are about 3 trillion trees on Earth'],
+    quiz:{ q:'What do trees produce that we breathe?', opts:['Carbon dioxide','Nitrogen','Oxygen','Water vapor'], ans:2 }
+  },
+
+  // ── WEATHER ──────────────────────────────────────────
+  { id:'lightning', cat:'weather', emoji:'⚡', name:'Lightning', tagline:'Electricity made by storm clouds!',
+    bg:'linear-gradient(135deg,#7b4397,#dc2430)', badge:'⛈️ Storm',
+    desc:'Lightning is a giant spark of electricity made when ice crystals collide inside storm clouds. A lightning bolt is 5 times hotter than the surface of the Sun!',
+    facts:{ Temp:'30,000°C — 5x hotter than Sun!', Speed:'300,000 km/s', Strikes:'100 times/second on Earth', Thunder:'Sound of lightning' },
+    funfacts:['Thunder is the sound made by rapidly heated air around lightning','Light travels faster than sound, that\'s why we see lightning before hearing thunder!','Lightning can strike the same place more than once!'],
+    quiz:{ q:'What creates the sound of thunder?', opts:['Clouds banging','Rain falling','Rapidly heated air from lightning','Wind'], ans:2 }
+  },
+  { id:'snow', cat:'weather', emoji:'❄️', name:'Snow & Snowflakes', tagline:'Every snowflake is unique!',
+    bg:'linear-gradient(135deg,#e0f7fa,#b2ebf2,#80deea)', badge:'❄️ Winter',
+    desc:'Snow forms when water vapor in clouds freezes into ice crystals. These crystals stick together to form snowflakes. Every single snowflake has a unique 6-sided pattern!',
+    facts:{ Shape:'Always 6-sided', Unique:'No two alike!', Temp:'Needs below 0°C', Speed:'Falls at 3-5 km/h' },
+    funfacts:['The largest snowflake ever recorded was 38 cm wide!','Snow is white because it reflects all colors of light equally','Igloos can be surprisingly warm inside (up to 16°C!)'],
+    quiz:{ q:'How many sides does every snowflake have?', opts:['4','6','8','12'], ans:1 }
+  },
+  { id:'tornado', cat:'weather', emoji:'🌪️', name:'Tornado', tagline:'The spinning wind storm!',
+    bg:'linear-gradient(135deg,#4e4e4e,#2c3e50)', badge:'🌪️ Storm',
+    desc:'A tornado is a rotating column of air that connects a storm cloud to the ground. It spins very fast and can pick up houses and cars! The safest place is underground.',
+    facts:{ Wind:'Up to 480 km/h!', Shape:'Funnel shaped', Warning:'Dark greenish sky', Safety:'Go underground!' },
+    funfacts:['The USA has more tornadoes than any other country','Tornadoes can travel hundreds of kilometres','The sound of a tornado sounds like a freight train!'],
+    quiz:{ q:'What shape is a tornado?', opts:['Sphere','Cube','Funnel','Cylinder'], ans:2 }
+  },
+
+  // ── FRUITS ──────────────────────────────────────────
+  { id:'strawberry', cat:'fruits', emoji:'🍓', name:'Strawberry', tagline:'A tiny red heart full of vitamins!',
+    bg:'linear-gradient(135deg,#ee0979,#ff6a00)', badge:'🍓 Fruit',
+    desc:'Strawberries are sweet red fruits with tiny seeds on the outside! They are packed with Vitamin C which keeps us healthy. They are technically not true berries — they are "false fruits"!',
+    facts:{ Seeds:'200 tiny seeds outside!', Vitamin:'Lots of Vitamin C', Color:'Red when ripe', Season:'Spring & summer' },
+    funfacts:['Strawberries have their seeds on the outside, not inside!','A strawberry is not a true berry — a banana is!','The world grows 9 million tonnes of strawberries a year'],
+    quiz:{ q:'Where are a strawberry\'s seeds?', opts:['Inside the flesh','On the outside','In the leaves','Under the skin'], ans:1 }
+  },
+  { id:'banana', cat:'fruits', emoji:'🍌', name:'Banana', tagline:'The energy-packed yellow fruit!',
+    bg:'linear-gradient(135deg,#f7971e,#ffd200)', badge:'🍌 Fruit',
+    desc:'Bananas grow on plants (not trees!) in clusters called hands. They are an amazing source of energy and potassium which helps our muscles work. Bananas are technically berries!',
+    facts:{ Plant:'A herb, not a tree!', Cluster:'Called a hand', Energy:'Great source of energy!', Fact:'Technically a berry!' },
+    funfacts:['Bananas are technically classified as berries!','A banana plant is actually a giant herb','Bananas share about 50% of DNA with humans!'],
+    quiz:{ q:'What do you call a cluster of bananas?', opts:['A bunch','A hand','A cluster','A pile'], ans:1 }
+  },
+  { id:'watermelon', cat:'fruits', emoji:'🍉', name:'Watermelon', tagline:'The giant fruit that\'s 92% water!',
+    bg:'linear-gradient(135deg,#11998e,#38ef7d)', badge:'🍉 Fruit',
+    desc:'Watermelons are mostly water (92%!) which is why they keep us cool in summer. Both the red flesh AND the green rind can be eaten. China grows half of all the world\'s watermelons!',
+    facts:{ Water:'92% water content!', Weight:'Can grow over 90 kg!', Seeds:'Black edible seeds', Rind:'Edible too!' },
+    funfacts:['Watermelon is both a fruit and a vegetable!','Early watermelons were bitter and small — like a cricket ball','The heaviest watermelon ever was 159 kg!'],
+    quiz:{ q:'How much of a watermelon is water?', opts:['50%','72%','92%','100%'], ans:2 }
+  },
+
+  // ── OCEAN ──────────────────────────────────────────
+  { id:'shark', cat:'ocean', emoji:'🦈', name:'Shark', tagline:'The ocean\'s top predator for 450 million years!',
+    bg:'linear-gradient(135deg,#0288d1,#26c6da)', badge:'🌊 Fish',
+    desc:'Sharks are ancient fish that have existed for 450 million years — longer than dinosaurs! They have rows of teeth that keep growing. They can smell a single drop of blood in the ocean!',
+    facts:{ Teeth:'Rows that keep growing!', Age:'450M years old species', Smell:'1 drop of blood per million parts water', Skin:'Like sandpaper — made of teeth!' },
+    funfacts:['Shark skin is covered in tiny teeth-like scales called denticles!','Great White Sharks can jump 3 meters out of water!','Most sharks must keep swimming to breathe'],
+    quiz:{ q:'How long have sharks existed on Earth?', opts:['100M years','250M years','450M years','1B years'], ans:2 }
+  },
+  { id:'whale', cat:'ocean', emoji:'🐳', name:'Blue Whale', tagline:'The biggest animal that ever lived!',
+    bg:'linear-gradient(135deg,#0575e6,#021b79)', badge:'🌊 Mammal',
+    desc:'The Blue Whale is the largest animal that has EVER lived on Earth — bigger than any dinosaur! Its heart is the size of a small car, and its call is the loudest of any animal.',
+    facts:{ Length:'Up to 33 meters!', Heart:'Size of a small car!', Call:'Loudest animal sound', Baby:'Born at 3 tonnes!' },
+    funfacts:['A Blue Whale\'s tongue weighs as much as an elephant!','Its heartbeat can be heard 3 km away','Blue Whales eat up to 4 tonnes of krill daily!'],
+    quiz:{ q:'How big is a Blue Whale\'s heart?', opts:['Size of a football','Size of a fridge','Size of a small car','Size of a house'], ans:2 }
+  },
+  { id:'octopus', cat:'ocean', emoji:'🐙', name:'Octopus', tagline:'8 arms and 3 hearts — truly alien!',
+    bg:'linear-gradient(135deg,#8e44ad,#e91e8c)', badge:'🌊 Mollusc',
+    desc:'Octopuses have 8 arms covered in suckers, 3 hearts, and blue blood! They are master escape artists and can change color and texture to camouflage in less than a second.',
+    facts:{ Arms:'8 arms with suckers', Hearts:'3 hearts!', Blood:'Blue colored!', Camouflage:'Changes in 1 second!' },
+    funfacts:['Octopuses are incredibly intelligent — they can solve puzzles and open jars!','Each arm has its own mini-brain and can act independently','Octopuses can regrow lost arms!'],
+    quiz:{ q:'How many hearts does an octopus have?', opts:['1','2','3','4'], ans:2 }
+  },
+
+  // ── BODY ──────────────────────────────────────────
+  { id:'heart', cat:'body', emoji:'❤️', name:'The Heart', tagline:'Our body\'s incredible pumping engine!',
+    bg:'linear-gradient(135deg,#c0392b,#e74c3c)', badge:'🫀 Organ',
+    desc:'The heart is a muscle about the size of your fist that pumps blood around your entire body every minute! It beats about 100,000 times every single day without stopping.',
+    facts:{ Beats:'100,000 times a day!', Size:'Your fist!', Blood:'Pumps 5 litres/min', Rest:'Never stops!' },
+    funfacts:['A child\'s heart beats faster than an adult\'s — up to 120 times per minute!','The heart has its own electrical system','Laughing is good for your heart!'],
+    quiz:{ q:'How many times does your heart beat every day?', opts:['1,000','10,000','100,000','1,000,000'], ans:2 }
+  },
+  { id:'brain', cat:'body', emoji:'🧠', name:'The Brain', tagline:'The most powerful computer on Earth!',
+    bg:'linear-gradient(135deg,#667eea,#764ba2)', badge:'🧠 Organ',
+    desc:'Your brain is the control center of your body. It processes information from your senses, controls your muscles, stores memories, and creates thoughts — all at the same time!',
+    facts:{ Weight:'About 1.4 kg', Neurons:'86 billion nerve cells!', Speed:'Signals travel 400 km/h', Energy:'Uses 20% of body\'s energy' },
+    funfacts:['Your brain is 75% water!','New brain cells can grow throughout your life','While you sleep, your brain replays memories to store them'],
+    quiz:{ q:'How many nerve cells does your brain have?', opts:['1 million','1 billion','86 billion','1 trillion'], ans:2 }
+  },
+  { id:'bones', cat:'body', emoji:'🦴', name:'Bones & Skeleton', tagline:'The amazing frame inside your body!',
+    bg:'linear-gradient(135deg,#bdc3c7,#95a5a6)', badge:'🦴 Skeleton',
+    desc:'Your skeleton has 206 bones that protect your organs, let you move, and make blood cells inside the bone marrow! Babies are born with about 270 bones that fuse together as they grow.',
+    facts:{ Bones:'206 bones in adults', Babies:'Born with ~270!', Hardest:'Femur (thigh bone)', Smallest:'In the ear — 3mm!' },
+    funfacts:['The smallest bone is in your ear — the stirrup bone at just 3mm!','Bones are stronger than concrete by weight!','Your body makes 2 million red blood cells every second inside bones!'],
+    quiz:{ q:'How many bones does an adult human have?', opts:['106','206','306','406'], ans:1 }
+  },
+];
+
+// ══════════════════════════════════════════════════════════
+// APP STATE
+// ══════════════════════════════════════════════════════════
+let activeCategory = 'all';
+let searchTerm = '';
+
+// ── BUILD CATEGORY BUTTONS ──
+function buildCatButtons() {
+  const row = document.getElementById('catRow');
+  CATEGORIES.forEach(cat => {
+    const btn = document.createElement('button');
+    btn.className = 'cat-btn' + (cat.id === 'all' ? ' active' : '');
+    btn.textContent = cat.label;
+    btn.style.setProperty('--cat-color', cat.color);
+    if (cat.id === 'all') btn.style.background = cat.bg;
+    btn.onclick = () => {
+      document.querySelectorAll('.cat-btn').forEach(b => {
+        b.classList.remove('active');
+        b.style.background = '';
+      });
+      btn.classList.add('active');
+      btn.style.background = cat.bg;
+      activeCategory = cat.id;
+      renderCards();
+    };
+    row.appendChild(btn);
+  });
+}
+
+// ── RENDER CARDS ──
+function renderCards() {
+  const grid = document.getElementById('cardsGrid');
+  const noRes = document.getElementById('noResults');
+  const title = document.getElementById('sectionTitle');
+
+  let filtered = DATA;
+  if (activeCategory !== 'all') filtered = filtered.filter(d => d.cat === activeCategory);
+  if (searchTerm) filtered = filtered.filter(d =>
+    d.name.toLowerCase().includes(searchTerm) ||
+    d.tagline.toLowerCase().includes(searchTerm) ||
+    d.cat.toLowerCase().includes(searchTerm) ||
+    (d.desc && d.desc.toLowerCase().includes(searchTerm))
+  );
+
+  const catObj = CATEGORIES.find(c => c.id === activeCategory);
+  title.textContent = searchTerm
+    ? `🔍 Results for "${searchTerm}"`
+    : (catObj ? catObj.label + ' Topics' : '🌟 All Topics');
+
+  if (filtered.length === 0) {
+    grid.innerHTML = '';
+    noRes.style.display = 'block';
+    return;
+  }
+  noRes.style.display = 'none';
+
+  grid.innerHTML = '';
+  filtered.forEach((item, i) => {
+    const card = document.createElement('div');
+    card.className = 'enc-card';
+    card.style.animationDelay = (i * 0.04) + 's';
+    card.innerHTML = `
+      <div class="card-visual" style="background:${item.bg}">
+        ${item.emoji}
+        <div class="card-badge" style="background:rgba(0,0,0,0.25)">${item.badge}</div>
+      </div>
+      <div class="card-body">
+        <div class="card-name">${item.name}</div>
+        <div class="card-tagline">${item.tagline}</div>
+      </div>
+    `;
+    card.style.borderColor = 'transparent';
+    card.onmouseenter = () => card.style.borderColor = 'rgba(102,126,234,0.3)';
+    card.onmouseleave = () => card.style.borderColor = 'transparent';
+    card.onclick = () => openDetail(item);
+    grid.appendChild(card);
+  });
+}
+
+// ── SEARCH ──
+function filterCards() {
+  searchTerm = document.getElementById('searchBox').value.toLowerCase().trim();
+  renderCards();
+}
+
+// ── OPEN DETAIL MODAL ──
+function openDetail(item) {
+  const catObj = CATEGORIES.find(c => c.id === item.cat);
+  const factEntries = Object.entries(item.facts);
+
+  let quizHtml = '';
+  if (item.quiz) {
+    quizHtml = `
+      <div class="quiz-section">
+        <div class="quiz-q">🤔 Quick Quiz: ${item.quiz.q}</div>
+        <div class="quiz-opts">
+          ${item.quiz.opts.map((o, i) => `<button class="quiz-opt" onclick="checkQuiz(this,${i},${item.quiz.ans})">${o}</button>`).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  document.getElementById('detailModal').innerHTML = `
+    <div class="modal-hero" style="background:${item.bg}">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      ${item.emoji}
+    </div>
+    <div class="modal-body">
+      <div class="modal-name">${item.name}</div>
+      <span class="modal-cat-tag" style="background:${catObj ? catObj.color : '#667eea'}">${item.badge}</span>
+      <div class="modal-desc">${item.desc}</div>
+      <div class="fact-grid">
+        ${factEntries.map(([k,v]) => `
+          <div class="fact-box">
+            <div class="fact-label">${k}</div>
+            <div class="fact-val">${v}</div>
+          </div>
+        `).join('')}
+      </div>
+      <div class="fun-facts" style="background:${item.bg}1a;border:2px solid ${item.bg.includes('gradient')?'rgba(102,126,234,0.2)':'rgba(102,126,234,0.2)'}">
+        <div class="fun-facts-title">🌟 Fun Facts!</div>
+        ${item.funfacts.map(f => `<div class="fun-fact-item"><span>✨</span><span>${f}</span></div>`).join('')}
+      </div>
+      ${quizHtml}
+    </div>
+  `;
+  document.getElementById('overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+
+  // Read aloud on open
+  if ('speechSynthesis' in window) {
+    speechSynthesis.cancel();
+    const utt = new SpeechSynthesisUtterance(`${item.name}! ${item.desc} ${item.funfacts[0]}`);
+    utt.rate = 0.9; utt.pitch = 1.1;
+    // Don't auto-read, let user tap
+  }
+}
+
+function checkQuiz(btn, chosen, correct) {
+  document.querySelectorAll('.quiz-opt').forEach(b => b.onclick = null);
+  if (chosen === correct) {
+    btn.classList.add('correct');
+    btn.textContent = '✅ ' + btn.textContent + ' — Correct!';
+  } else {
+    btn.classList.add('wrong');
+    document.querySelectorAll('.quiz-opt')[correct].classList.add('correct');
+  }
+}
+
+function closeModal(e) {
+  if (!e || e.target === document.getElementById('overlay')) {
+    document.getElementById('overlay').classList.remove('open');
+    document.body.style.overflow = '';
+    speechSynthesis.cancel?.();
+  }
+}
+
+// INIT
+buildCatButtons();
+renderCards();
+</script>
+</body>
+</html>

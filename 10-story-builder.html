@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📖 My Story Builder!</title>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fff8ee;
+    --card: #fffdf7;
+    --ink: #2c1810;
+    --warm: #ff7043;
+    --gold: #ffc107;
+    --teal: #26a69a;
+    --lavender: #9c27b0;
+    --rose: #e91e63;
+    --sky: #03a9f4;
+    --shadow: 0 8px 32px rgba(44,24,16,0.10);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    background-image:
+      url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ff7043' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+
+  /* PAPER TEXTURE HEADER */
+  header {
+    background: linear-gradient(135deg, #ff7043, #ff9800, #ffc107);
+    padding: 28px 16px 20px;
+    text-align: center;
+    clip-path: polygon(0 0, 100% 0, 100% 85%, 50% 100%, 0 85%);
+    margin-bottom: 24px;
+  }
+  h1 {
+    font-family: 'Gaegu', cursive;
+    font-size: clamp(2.2rem, 7vw, 3.5rem);
+    font-weight: 700;
+    color: white;
+    text-shadow: 3px 3px 0 rgba(0,0,0,0.15);
+    margin-bottom: 4px;
+  }
+  .tagline { color: rgba(255,255,255,0.85); font-size: 0.95rem; font-weight: 700; }
+
+  .page { max-width: 700px; margin: 0 auto; padding: 0 14px 48px; }
+
+  /* STEP INDICATOR */
+  .steps {
+    display: flex;
+    justify-content: center;
+    gap: 0;
+    margin-bottom: 28px;
+    position: relative;
+  }
+  .steps::before {
+    content: '';
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 70%;
+    height: 3px;
+    background: #e0d5c8;
+    z-index: 0;
+  }
+  .step-dot {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+    max-width: 80px;
+  }
+  .dot {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: #e0d5c8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    transition: all 0.3s;
+    border: 3px solid #fff;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+  .dot.active { background: var(--warm); box-shadow: 0 4px 14px rgba(255,112,67,0.4); transform: scale(1.15); }
+  .dot.done   { background: var(--teal); }
+  .step-label { font-size: 0.7rem; font-weight: 800; color: #aaa; text-align: center; letter-spacing: 0.5px; }
+  .step-label.active { color: var(--warm); }
+
+  /* SECTION CARD */
+  .section-card {
+    background: var(--card);
+    border-radius: 24px;
+    padding: 24px 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+    border: 2px solid rgba(255,112,67,0.08);
+    display: none;
+  }
+  .section-card.active { display: block; }
+
+  .section-title {
+    font-family: 'Gaegu', cursive;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-sub { color: #999; font-size: 0.9rem; margin-bottom: 18px; font-weight: 600; }
+
+  /* CHOICE GRID */
+  .choice-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .choice-card {
+    background: white;
+    border-radius: 18px;
+    padding: 16px 10px 12px;
+    text-align: center;
+    cursor: pointer;
+    border: 3px solid transparent;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.07);
+    transition: all 0.2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .choice-card:hover { transform: translateY(-4px) scale(1.03); box-shadow: 0 8px 22px rgba(0,0,0,0.12); }
+  .choice-card.selected {
+    border-color: var(--warm);
+    background: #fff5f0;
+    transform: translateY(-4px) scale(1.05);
+    box-shadow: 0 8px 22px rgba(255,112,67,0.25);
+  }
+  .choice-emoji { font-size: 2.4rem; display: block; margin-bottom: 6px; }
+  .choice-name  { font-size: 0.85rem; font-weight: 800; color: var(--ink); }
+  .choice-desc  { font-size: 0.75rem; color: #aaa; margin-top: 2px; }
+
+  /* NEXT BUTTON */
+  .nav-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
+  .nav-btn {
+    font-family: 'Nunito', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 800;
+    padding: 13px 36px;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .nav-btn.primary {
+    background: linear-gradient(135deg, var(--warm), var(--gold));
+    color: white;
+    box-shadow: 0 4px 16px rgba(255,112,67,0.35);
+  }
+  .nav-btn.secondary {
+    background: white;
+    color: #aaa;
+    border: 2px solid #e0d5c8;
+  }
+  .nav-btn:hover { transform: scale(1.05); }
+  .nav-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  /* STORY OUTPUT */
+  #storyOutput {
+    background: var(--card);
+    border-radius: 24px;
+    padding: 32px 24px;
+    box-shadow: var(--shadow);
+    border: 2px solid rgba(255,193,7,0.2);
+    display: none;
+    position: relative;
+    overflow: hidden;
+  }
+  #storyOutput::before {
+    content: '📖';
+    position: absolute;
+    top: -20px; right: -10px;
+    font-size: 8rem;
+    opacity: 0.04;
+  }
+  .story-header {
+    font-family: 'Gaegu', cursive;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--warm);
+    margin-bottom: 20px;
+    text-align: center;
+    border-bottom: 3px dashed #fce4d6;
+    padding-bottom: 14px;
+  }
+  .story-text {
+    font-family: 'Gaegu', cursive;
+    font-size: 1.2rem;
+    line-height: 2;
+    color: var(--ink);
+  }
+  .story-text .highlight {
+    color: var(--warm);
+    font-weight: 700;
+    font-size: 1.3rem;
+  }
+  .story-pages {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .story-page {
+    background: #fffbf5;
+    border-left: 5px solid var(--gold);
+    border-radius: 0 16px 16px 0;
+    padding: 16px 18px;
+    animation: fadeSlide 0.5s ease both;
+  }
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateX(-12px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  .page-num {
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: var(--gold);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  /* STORY CONTROLS */
+  .story-controls {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 24px;
+  }
+  .story-btn {
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 800;
+    padding: 11px 28px;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .story-btn.orange { background: linear-gradient(135deg,var(--warm),var(--gold)); color:white; box-shadow:0 4px 14px rgba(255,112,67,0.35); }
+  .story-btn.teal   { background: linear-gradient(135deg,var(--teal),#00bcd4); color:white; box-shadow:0 4px 14px rgba(38,166,154,0.35); }
+  .story-btn.outline{ background:white; color:#888; border:2px solid #e0d5c8; }
+  .story-btn:hover  { transform:scale(1.05); }
+
+  /* SELECTION SUMMARY */
+  .selection-bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+    padding: 12px 16px;
+    background: #fff5f0;
+    border-radius: 16px;
+    border: 2px solid #fce4d6;
+  }
+  .sel-chip {
+    background: white;
+    border-radius: 50px;
+    padding: 5px 14px;
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: var(--ink);
+    border: 2px solid #fce4d6;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📖 My Story Builder!</h1>
+  <div class="tagline">Create your own magical story ✨</div>
+</header>
+
+<div class="page">
+
+  <!-- STEP PROGRESS -->
+  <div class="steps">
+    <div class="step-dot">
+      <div class="dot active" id="dot0">🦁</div>
+      <div class="step-label active" id="lbl0">Hero</div>
+    </div>
+    <div class="step-dot">
+      <div class="dot" id="dot1">🏰</div>
+      <div class="step-label" id="lbl1">Place</div>
+    </div>
+    <div class="step-dot">
+      <div class="dot" id="dot2">😈</div>
+      <div class="step-label" id="lbl2">Villain</div>
+    </div>
+    <div class="step-dot">
+      <div class="dot" id="dot3">🔮</div>
+      <div class="step-label" id="lbl3">Magic</div>
+    </div>
+    <div class="step-dot">
+      <div class="dot" id="dot4">🏆</div>
+      <div class="step-label" id="lbl4">Ending</div>
+    </div>
+  </div>
+
+  <!-- STEP 0: HERO -->
+  <div class="section-card active" id="step0">
+    <div class="section-title">🦁 Choose your Hero!</div>
+    <div class="section-sub">Who is your story about?</div>
+    <div class="choice-grid" id="heroGrid"></div>
+    <div class="nav-row">
+      <button class="nav-btn primary" id="next0" onclick="nextStep(0)" disabled>Next: Pick a Place →</button>
+    </div>
+  </div>
+
+  <!-- STEP 1: PLACE -->
+  <div class="section-card" id="step1">
+    <div class="section-title">🏰 Where does it happen?</div>
+    <div class="section-sub">Pick the setting for your story!</div>
+    <div class="choice-grid" id="placeGrid"></div>
+    <div class="nav-row">
+      <button class="nav-btn secondary" onclick="prevStep(1)">← Back</button>
+      <button class="nav-btn primary" id="next1" onclick="nextStep(1)" disabled>Next: Pick a Villain →</button>
+    </div>
+  </div>
+
+  <!-- STEP 2: VILLAIN -->
+  <div class="section-card" id="step2">
+    <div class="section-title">😈 Who is the bad guy?</div>
+    <div class="section-sub">Every story needs a challenge!</div>
+    <div class="choice-grid" id="villainGrid"></div>
+    <div class="nav-row">
+      <button class="nav-btn secondary" onclick="prevStep(2)">← Back</button>
+      <button class="nav-btn primary" id="next2" onclick="nextStep(2)" disabled>Next: Choose Magic →</button>
+    </div>
+  </div>
+
+  <!-- STEP 3: MAGIC ITEM -->
+  <div class="section-card" id="step3">
+    <div class="section-title">🔮 What magic helps you?</div>
+    <div class="section-sub">Pick a special object or power!</div>
+    <div class="choice-grid" id="magicGrid"></div>
+    <div class="nav-row">
+      <button class="nav-btn secondary" onclick="prevStep(3)">← Back</button>
+      <button class="nav-btn primary" id="next3" onclick="nextStep(3)" disabled>Next: Choose Ending →</button>
+    </div>
+  </div>
+
+  <!-- STEP 4: ENDING -->
+  <div class="section-card" id="step4">
+    <div class="section-title">🏆 How does it end?</div>
+    <div class="section-sub">Every hero deserves a great ending!</div>
+    <div class="choice-grid" id="endingGrid"></div>
+    <div class="nav-row">
+      <button class="nav-btn secondary" onclick="prevStep(4)">← Back</button>
+      <button class="nav-btn primary" id="next4" onclick="buildStory()" disabled>✨ Build My Story!</button>
+    </div>
+  </div>
+
+  <!-- STORY OUTPUT -->
+  <div id="storyOutput">
+    <div class="selection-bar" id="selBar"></div>
+    <div class="story-header" id="storyTitle">🌟 My Amazing Story</div>
+    <div class="story-pages" id="storyPages"></div>
+    <div class="story-controls">
+      <button class="story-btn teal"    onclick="readAloud()">🔊 Read Aloud</button>
+      <button class="story-btn orange"  onclick="newStory()">✨ New Story</button>
+      <button class="story-btn outline" onclick="printStory()">🖨️ Print</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const DATA = {
+  heroes: [
+    { emoji:'🦁', name:'Leo the Lion',    pronoun:'he',  adj:'brave',    verb:'roared loudly' },
+    { emoji:'🧚', name:'Lily the Fairy',  pronoun:'she', adj:'sparkling',verb:'fluttered her wings' },
+    { emoji:'🐉', name:'Dino the Dragon', pronoun:'he',  adj:'tiny',     verb:'breathed a small flame' },
+    { emoji:'🧒', name:'Maya the Kid',    pronoun:'she', adj:'clever',   verb:'thought very hard' },
+    { emoji:'🐢', name:'Timmy the Turtle',pronoun:'he',  adj:'slow',     verb:'walked very carefully' },
+    { emoji:'🦊', name:'Foxy the Fox',    pronoun:'she', adj:'sneaky',   verb:'jumped very high' },
+  ],
+  places: [
+    { emoji:'🏰', name:'Magic Castle',   desc:'Full of secret rooms' },
+    { emoji:'🌲', name:'Enchanted Forest',desc:'Where animals talk' },
+    { emoji:'🌊', name:'Under the Sea',  desc:'With mermaids and fish' },
+    { emoji:'☁️', name:'Cloud Kingdom',  desc:'High in the sky' },
+    { emoji:'🏔️', name:'Ice Mountain',   desc:'Covered in snow' },
+    { emoji:'🚀', name:'Outer Space',    desc:'Among the stars' },
+  ],
+  villains: [
+    { emoji:'🧙', name:'the Wicked Witch',  plan:'stole all the colors from the world' },
+    { emoji:'🐍', name:'the Giant Snake',   plan:'blocked the only bridge' },
+    { emoji:'👾', name:'the Grumpy Monster',plan:'made everyone sad' },
+    { emoji:'🧌', name:'the Trolling Troll',plan:'put a spell on the village' },
+    { emoji:'🌪️', name:'the Storm Cloud',   plan:'hid the sun forever' },
+    { emoji:'🦂', name:'the Dark Scorpion', plan:'turned everyone to stone' },
+  ],
+  magic: [
+    { emoji:'⚡', name:'Lightning Bolt',  power:'could zap anything away' },
+    { emoji:'🔮', name:'Magic Crystal',  power:'showed the right path' },
+    { emoji:'🎵', name:'Musical Flute',  power:'could calm any beast' },
+    { emoji:'🗡️', name:'Golden Sword',   power:'cut through any wall' },
+    { emoji:'🧪', name:'Magic Potion',   power:'could transform things' },
+    { emoji:'🌟', name:'Wishing Star',   power:'granted one wish' },
+  ],
+  endings: [
+    { emoji:'🌈', name:'Rainbow Peace',  text:'brought color and joy back to everyone' },
+    { emoji:'🎊', name:'Big Party!',     text:'and everyone celebrated with a huge feast' },
+    { emoji:'🤝', name:'Made Friends',   text:'and even became friends with the villain' },
+    { emoji:'👑', name:'Became a Hero',  text:'and was crowned hero of the whole land' },
+    { emoji:'🏡', name:'Went Home',      text:'and returned home to hugs and bedtime stories' },
+    { emoji:'✨', name:'Lived Happily',  text:'and lived happily ever after' },
+  ]
+};
+
+const CATEGORIES = ['heroes','places','villains','magic','endings'];
+const NEXT_LABELS = ['hero','place','villain','magic','ending'];
+let selections = {};
+let currentStep = 0;
+
+function buildGrids() {
+  const gridIds = ['heroGrid','placeGrid','villainGrid','magicGrid','endingGrid'];
+  const keys    = ['heroes','places','villains','magic','endings'];
+  keys.forEach((key, si) => {
+    const grid = document.getElementById(gridIds[si]);
+    grid.innerHTML = '';
+    DATA[key].forEach(item => {
+      const card = document.createElement('div');
+      card.className = 'choice-card';
+      card.innerHTML = `
+        <span class="choice-emoji">${item.emoji}</span>
+        <div class="choice-name">${item.name}</div>
+        <div class="choice-desc">${item.desc || item.plan || item.power || item.text || ''}</div>
+      `;
+      card.onclick = () => selectChoice(si, key, item, card, gridIds[si]);
+      grid.appendChild(card);
+    });
+  });
+}
+
+function selectChoice(stepIdx, key, item, card, gridId) {
+  document.querySelectorAll(`#${gridId} .choice-card`).forEach(c => c.classList.remove('selected'));
+  card.classList.add('selected');
+  selections[key] = item;
+  document.getElementById(`next${stepIdx}`).disabled = false;
+}
+
+function nextStep(from) {
+  document.getElementById('step' + from).classList.remove('active');
+  document.getElementById('dot' + from).classList.remove('active');
+  document.getElementById('dot' + from).classList.add('done');
+  document.getElementById('lbl' + from).classList.remove('active');
+
+  const to = from + 1;
+  if (to <= 4) {
+    document.getElementById('step' + to).classList.add('active');
+    document.getElementById('dot' + to).classList.add('active');
+    document.getElementById('lbl' + to).classList.add('active');
+    currentStep = to;
+  }
+  window.scrollTo({top: 0, behavior:'smooth'});
+}
+
+function prevStep(from) {
+  document.getElementById('step' + from).classList.remove('active');
+  const to = from - 1;
+  document.getElementById('step' + to).classList.add('active');
+  document.getElementById('dot' + from).classList.remove('active');
+  document.getElementById('dot' + to).classList.remove('done');
+  document.getElementById('dot' + to).classList.add('active');
+  document.getElementById('lbl' + to).classList.add('active');
+  document.getElementById('lbl' + from).classList.remove('active');
+  currentStep = to;
+  window.scrollTo({top: 0, behavior:'smooth'});
+}
+
+function buildStory() {
+  const { heroes: h, places: p, villains: v, magic: m, endings: e } = selections;
+  if (!h || !p || !v || !m || !e) return;
+
+  // Hide all steps
+  for (let i=0;i<5;i++) { document.getElementById('step'+i).classList.remove('active'); document.getElementById('dot'+i).classList.add('done'); document.getElementById('dot'+i).classList.remove('active'); }
+
+  // Selection summary
+  const bar = document.getElementById('selBar');
+  bar.innerHTML = [h,p,v,m,e].map(x => `<div class="sel-chip">${x.emoji} ${x.name}</div>`).join('');
+
+  // Title
+  document.getElementById('storyTitle').textContent = `✨ ${h.name} and the ${v.name} ✨`;
+
+  const P = h.pronoun;
+  const Pcap = P.charAt(0).toUpperCase() + P.slice(1);
+  const pages = [
+    {
+      num: 'Page 1 — The Beginning 🌅',
+      text: `Once upon a time, there was a ${h.adj} hero named <span class="highlight">${h.name}</span> ${h.emoji} who lived in <span class="highlight">${p.name}</span> ${p.emoji}. ${p.desc}. Every day, ${P} ${h.verb}.`
+    },
+    {
+      num: 'Page 2 — The Problem 😮',
+      text: `One day, something terrible happened! <span class="highlight">${v.name}</span> ${v.emoji} appeared and <span class="highlight">${v.plan}</span>! Everyone was scared. They needed a hero!`
+    },
+    {
+      num: 'Page 3 — The Journey 🗺️',
+      text: `${Pcap} knew ${P} had to help. ${Pcap} set off on a long journey through <span class="highlight">${p.name}</span>. It was not easy! ${Pcap} faced many scary obstacles along the way.`
+    },
+    {
+      num: 'Page 4 — The Magic 🔮',
+      text: `Just when things looked impossible, ${h.name} found a magical <span class="highlight">${m.name}</span> ${m.emoji}! The ${m.name} <span class="highlight">${m.power}</span>. Now ${P} had a chance!`
+    },
+    {
+      num: 'Page 5 — The Battle ⚔️',
+      text: `${Pcap} used the <span class="highlight">${m.name}</span> bravely and faced <span class="highlight">${v.name}</span> with all ${P === 'he' ? 'his' : 'her'} courage. It was the biggest challenge of ${P === 'he' ? 'his' : 'her'} life!`
+    },
+    {
+      num: 'Page 6 — The Happy Ending 🌈',
+      text: `${h.name} won! <span class="highlight">${Pcap} ${e.text}</span> ${e.emoji}. Everyone cheered. The land was safe again. And that is the story of the great hero, ${h.name}! <br><br><b style="font-size:1.4rem">🌟 THE END 🌟</b>`
+    }
+  ];
+
+  const pagesEl = document.getElementById('storyPages');
+  pagesEl.innerHTML = '';
+  pages.forEach((page, i) => {
+    const div = document.createElement('div');
+    div.className = 'story-page';
+    div.style.animationDelay = (i * 0.15) + 's';
+    div.innerHTML = `<div class="page-num">${page.num}</div><div class="story-text">${page.text}</div>`;
+    pagesEl.appendChild(div);
+  });
+
+  document.getElementById('storyOutput').style.display = 'block';
+  window.scrollTo({ top: document.getElementById('storyOutput').offsetTop - 20, behavior: 'smooth' });
+}
+
+function readAloud() {
+  if (!('speechSynthesis' in window)) { alert('Sorry, your browser does not support text-to-speech!'); return; }
+  const { heroes: h, places: p, villains: v, magic: m, endings: e } = selections;
+  const P = h.pronoun;
+  const Pcap = P.charAt(0).toUpperCase() + P.slice(1);
+  const text = `Once upon a time, there was a ${h.adj} hero named ${h.name} who lived in ${p.name}. ${p.desc}. 
+  One day, ${v.name} appeared and ${v.plan}! 
+  ${h.name} set off on a brave journey. 
+  ${Pcap} found a magical ${m.name} that ${m.power}. 
+  ${Pcap} used it bravely and defeated the villain! 
+  ${Pcap} ${e.text}. Everyone cheered. The End!`;
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.rate = 0.85;
+  utterance.pitch = 1.1;
+  speechSynthesis.cancel();
+  speechSynthesis.speak(utterance);
+}
+
+function printStory() { window.print(); }
+
+function newStory() {
+  selections = {};
+  for (let i=0;i<5;i++) {
+    document.getElementById('step'+i).classList.remove('active');
+    document.getElementById('dot'+i).classList.remove('active','done');
+    document.getElementById('lbl'+i).classList.remove('active');
+    document.getElementById('next'+i)?.setAttribute('disabled','');
+  }
+  document.getElementById('step0').classList.add('active');
+  document.getElementById('dot0').classList.add('active');
+  document.getElementById('lbl0').classList.add('active');
+  document.getElementById('storyOutput').style.display = 'none';
+  buildGrids();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+buildGrids();
+</script>
+</body>
+</html>

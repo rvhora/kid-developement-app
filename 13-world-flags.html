@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌍 World Flags Quiz!</title>
+<link href="https://fonts.googleapis.com/css2?family=Titan+One&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e8f4fd;--card:#fff;--ink:#1a2340;--muted:#6b7a99;--blue:#2563eb;--green:#16a34a;--red:#dc2626;--shadow:0 8px 32px rgba(30,50,120,0.13);}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Nunito',sans-serif;background:var(--bg);min-height:100vh;background-image:radial-gradient(circle at 10% 10%,rgba(37,99,235,0.08) 0%,transparent 40%),radial-gradient(circle at 90% 90%,rgba(22,163,74,0.08) 0%,transparent 40%);}
+header{background:linear-gradient(135deg,#1e3a8a,#2563eb);padding:24px 16px 22px;text-align:center;clip-path:polygon(0 0,100% 0,100% 88%,50% 100%,0 88%);margin-bottom:8px;}
+h1{font-family:'Titan One',cursive;font-size:clamp(2rem,7vw,3rem);color:#fff;text-shadow:3px 3px 0 rgba(0,0,0,0.2);}
+.sub{color:rgba(255,255,255,0.8);font-size:.95rem;font-weight:700;margin-top:4px;}
+.hud{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;padding:16px 12px 8px;}
+.stat{background:var(--card);border-radius:50px;padding:9px 20px;font-weight:800;font-size:.9rem;box-shadow:var(--shadow);color:var(--ink);display:flex;align-items:center;gap:6px;}
+.stat b{color:var(--blue);font-size:1.05rem;}
+.modes{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:8px 16px 16px;}
+.mode-btn{font-family:'Nunito',sans-serif;font-weight:800;font-size:.88rem;padding:9px 20px;border-radius:50px;border:2.5px solid #dde3f0;background:var(--card);color:var(--muted);cursor:pointer;transition:all .2s;box-shadow:0 3px 10px rgba(0,0,0,.07);}
+.mode-btn.active{background:var(--blue);color:#fff;border-color:var(--blue);box-shadow:0 4px 16px rgba(37,99,235,.35);}
+.quiz-wrap{max-width:520px;margin:0 auto;padding:0 16px 60px;}
+.flag-card{background:var(--card);border-radius:28px;padding:32px 24px 24px;text-align:center;box-shadow:var(--shadow);margin-bottom:20px;position:relative;overflow:hidden;}
+.flag-card::before{content:'';position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,#2563eb,#16a34a,#d97706,#dc2626);}
+.flag-display{font-size:clamp(5rem,18vw,7rem);line-height:1;margin-bottom:12px;display:block;filter:drop-shadow(0 8px 16px rgba(0,0,0,.15));animation:popIn .4s cubic-bezier(.34,1.56,.64,1);}
+@keyframes popIn{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.flag-hint{color:var(--muted);font-size:.9rem;font-weight:700;margin-bottom:16px;}
+.progress-bar{height:8px;background:#e2e8f0;border-radius:50px;margin-bottom:20px;overflow:hidden;}
+.progress-fill{height:100%;border-radius:50px;background:linear-gradient(90deg,var(--blue),#7c3aed);transition:width .5s ease;}
+.options-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.opt-btn{font-family:'Nunito',sans-serif;font-weight:800;font-size:.95rem;padding:14px 10px;border-radius:16px;border:2.5px solid #e2e8f0;background:var(--card);color:var(--ink);cursor:pointer;transition:all .18s;box-shadow:0 3px 10px rgba(0,0,0,.06);line-height:1.3;}
+.opt-btn:hover{border-color:var(--blue);background:#eff6ff;transform:translateY(-2px);}
+.opt-btn.correct{background:#dcfce7;border-color:var(--green);color:#14532d;animation:pop .4s ease;}
+.opt-btn.wrong{background:#fee2e2;border-color:var(--red);color:#7f1d1d;}
+@keyframes pop{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.feedback-msg{text-align:center;font-size:1.2rem;font-weight:800;min-height:36px;margin-top:14px;transition:all .3s;}
+.fact-box{background:linear-gradient(135deg,#eff6ff,#f0fdf4);border:2px solid #bfdbfe;border-radius:20px;padding:16px 18px;margin-top:16px;text-align:left;display:none;}
+.fact-box.show{display:block;animation:fadeUp .4s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.fact-title{font-family:'Titan One',cursive;font-size:1.1rem;color:var(--blue);margin-bottom:8px;}
+.fact-item{font-size:.88rem;font-weight:700;color:#374151;padding:3px 0;display:flex;gap:8px;}
+.next-btn{font-family:'Titan One',cursive;font-size:1.1rem;padding:14px 44px;border:none;border-radius:50px;background:linear-gradient(135deg,var(--blue),#7c3aed);color:#fff;cursor:pointer;box-shadow:0 4px 18px rgba(37,99,235,.35);transition:all .2s;display:block;margin:18px auto 0;}
+.next-btn:hover{transform:scale(1.06);}
+.results-card{background:var(--card);border-radius:28px;padding:36px 24px;text-align:center;box-shadow:var(--shadow);}
+.results-emoji{font-size:5rem;display:block;margin-bottom:12px;}
+.results-title{font-family:'Titan One',cursive;font-size:2rem;color:var(--ink);margin-bottom:8px;}
+.results-score{font-size:3.5rem;font-weight:900;color:var(--blue);margin:8px 0;}
+.results-msg{color:var(--muted);font-size:1rem;font-weight:700;margin-bottom:20px;}
+.learn-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;}
+.learn-card{background:var(--card);border-radius:18px;padding:16px 10px;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.08);cursor:pointer;transition:all .2s;border:2.5px solid transparent;}
+.learn-card:hover{transform:translateY(-4px);border-color:var(--blue);box-shadow:0 8px 24px rgba(37,99,235,.15);}
+.lc-flag{font-size:2.8rem;display:block;margin-bottom:6px;}
+.lc-name{font-size:.82rem;font-weight:800;color:var(--ink);}
+.lc-cont{font-size:.7rem;color:var(--muted);margin-top:2px;font-weight:700;}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:100;display:none;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(4px);}
+.modal-overlay.open{display:flex;}
+.modal-box{background:var(--card);border-radius:24px;padding:28px 24px;max-width:340px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4);animation:popIn .3s cubic-bezier(.34,1.56,.64,1);}
+.modal-flag{font-size:5rem;display:block;margin-bottom:8px;}
+.modal-name{font-family:'Titan One',cursive;font-size:1.6rem;color:var(--ink);margin-bottom:12px;}
+.modal-facts{text-align:left;}
+.mf-row{display:flex;gap:8px;padding:7px 0;border-bottom:1px solid #f1f5f9;font-size:.9rem;font-weight:700;color:#374151;}
+.mf-row:last-child{border:none;}
+.close-btn{font-family:'Titan One',cursive;font-size:1rem;padding:11px 32px;border:none;border-radius:50px;background:var(--blue);color:#fff;cursor:pointer;margin-top:16px;transition:all .2s;}
+.close-btn:hover{transform:scale(1.05);}
+</style>
+</head>
+<body>
+<header><h1>🌍 World Flags!</h1><div class="sub">Learn flags from around the world</div></header>
+<div class="hud">
+  <div class="stat">⭐ Score <b id="score">0</b></div>
+  <div class="stat">✅ <b id="correct">0</b>/10 Correct</div>
+  <div class="stat">🌍 Q <b id="qnum">1</b></div>
+</div>
+<div class="modes">
+  <button class="mode-btn active" onclick="setMode('quiz',this)">🎯 Quiz Mode</button>
+  <button class="mode-btn" onclick="setMode('learn',this)">📖 Learn Flags</button>
+</div>
+<div class="quiz-wrap">
+  <div id="quizArea"></div>
+  <div id="learnArea" style="display:none"></div>
+</div>
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box" id="modalBox"></div>
+</div>
+<script>
+const FLAGS=[
+  {flag:'🇺🇸',name:'United States',cont:'North America',capital:'Washington D.C.',pop:'331 million',lang:'English',fact:'Has 50 stars — one per state!'},
+  {flag:'🇬🇧',name:'United Kingdom',cont:'Europe',capital:'London',pop:'67 million',lang:'English',fact:'Made of 4 countries in one!'},
+  {flag:'🇮🇳',name:'India',cont:'Asia',capital:'New Delhi',pop:'1.4 billion',lang:'Hindi & English',fact:'World\'s largest democracy!'},
+  {flag:'🇯🇵',name:'Japan',cont:'Asia',capital:'Tokyo',pop:'125 million',lang:'Japanese',fact:'The red circle = the Sun!'},
+  {flag:'🇧🇷',name:'Brazil',cont:'South America',capital:'Brasília',pop:'214 million',lang:'Portuguese',fact:'Largest country in South America!'},
+  {flag:'🇦🇺',name:'Australia',cont:'Oceania',capital:'Canberra',pop:'26 million',lang:'English',fact:'Has unique animals found nowhere else!'},
+  {flag:'🇨🇦',name:'Canada',cont:'North America',capital:'Ottawa',pop:'38 million',lang:'English & French',fact:'The maple leaf is its famous symbol!'},
+  {flag:'🇫🇷',name:'France',cont:'Europe',capital:'Paris',pop:'67 million',lang:'French',fact:'Home of the Eiffel Tower!'},
+  {flag:'🇩🇪',name:'Germany',cont:'Europe',capital:'Berlin',pop:'83 million',lang:'German',fact:'Famous for castles and forests!'},
+  {flag:'🇮🇹',name:'Italy',cont:'Europe',capital:'Rome',pop:'60 million',lang:'Italian',fact:'Shaped like a boot!'},
+  {flag:'🇨🇳',name:'China',cont:'Asia',capital:'Beijing',pop:'1.4 billion',lang:'Mandarin',fact:'Has the Great Wall!'},
+  {flag:'🇷🇺',name:'Russia',cont:'Europe/Asia',capital:'Moscow',pop:'145 million',lang:'Russian',fact:'Largest country by area!'},
+  {flag:'🇿🇦',name:'South Africa',cont:'Africa',capital:'Pretoria',pop:'60 million',lang:'11 languages!',fact:'Has 11 official languages!'},
+  {flag:'🇲🇽',name:'Mexico',cont:'North America',capital:'Mexico City',pop:'130 million',lang:'Spanish',fact:'Has ancient Mayan pyramids!'},
+  {flag:'🇪🇬',name:'Egypt',cont:'Africa',capital:'Cairo',pop:'104 million',lang:'Arabic',fact:'Home of the great Pyramids!'},
+  {flag:'🇳🇴',name:'Norway',cont:'Europe',capital:'Oslo',pop:'5 million',lang:'Norwegian',fact:'Land of Northern Lights!'},
+  {flag:'🇸🇬',name:'Singapore',cont:'Asia',capital:'Singapore City',pop:'6 million',lang:'English & more',fact:'One of the cleanest cities!'},
+  {flag:'🇳🇿',name:'New Zealand',cont:'Oceania',capital:'Wellington',pop:'5 million',lang:'English & Māori',fact:'More sheep than people!'},
+  {flag:'🇰🇪',name:'Kenya',cont:'Africa',capital:'Nairobi',pop:'54 million',lang:'Swahili & English',fact:'Home of lions and elephants!'},
+  {flag:'🇸🇪',name:'Sweden',cont:'Europe',capital:'Stockholm',pop:'10 million',lang:'Swedish',fact:'Famous for IKEA and Vikings!'},
+];
+let mode='quiz',qIdx=0,score=0,correctCount=0,quizList=[],answered=false;
+function setMode(m,btn){
+  mode=m;
+  document.querySelectorAll('.mode-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('quizArea').style.display=m==='quiz'?'block':'none';
+  document.getElementById('learnArea').style.display=m==='learn'?'block':'none';
+  if(m==='quiz')startQuiz(); else renderLearn();
+}
+function shuffle(a){return[...a].sort(()=>Math.random()-.5);}
+function startQuiz(){
+  quizList=shuffle(FLAGS).slice(0,10);
+  qIdx=0;score=0;correctCount=0;
+  document.getElementById('score').textContent=0;
+  document.getElementById('correct').textContent=0;
+  document.getElementById('qnum').textContent=1;
+  nextQuestion();
+}
+function nextQuestion(){
+  if(qIdx>=quizList.length){showResults();return;}
+  answered=false;
+  const c=quizList[qIdx];
+  const others=shuffle(FLAGS.filter(f=>f.name!==c.name)).slice(0,3);
+  const opts=shuffle([c,...others]);
+  const pct=(qIdx/quizList.length*100);
+  document.getElementById('quizArea').innerHTML=`
+    <div class="flag-card">
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <span class="flag-display">${c.flag}</span>
+      <div class="flag-hint">Which country does this flag belong to?</div>
+      <div class="options-grid">
+        ${opts.map(o=>`<button class="opt-btn" onclick="checkAns(this,'${o.name.replace(/'/g,"\\'")}','${c.name.replace(/'/g,"\\'")}','${c.name.replace(/'/g,"\\'")}')"><span style="font-size:1.3rem">${o.flag}</span><br>${o.name}</button>`).join('')}
+      </div>
+      <div class="feedback-msg" id="fb"></div>
+      <div class="fact-box" id="factBox">
+        <div class="fact-title">${c.flag} ${c.name}</div>
+        <div class="fact-item">🏛️ <span>Capital: <b>${c.capital}</b></span></div>
+        <div class="fact-item">👥 <span>Population: <b>${c.pop}</b></span></div>
+        <div class="fact-item">🗣️ <span>Language: <b>${c.lang}</b></span></div>
+        <div class="fact-item">✨ <span>${c.fact}</span></div>
+      </div>
+    </div>
+    <button class="next-btn" id="nextBtn" style="display:none" onclick="advance()">${qIdx<quizList.length-1?'Next Flag →':'See Results 🏆'}</button>
+  `;
+}
+function checkAns(btn,chosen,correct){
+  if(answered)return; answered=true;
+  document.querySelectorAll('.opt-btn').forEach(b=>b.onclick=null);
+  const fb=document.getElementById('fb');
+  if(chosen===correct){
+    btn.classList.add('correct');
+    score+=10;correctCount++;
+    document.getElementById('score').textContent=score;
+    document.getElementById('correct').textContent=correctCount;
+    fb.textContent=['🎉 Correct!','⭐ Amazing!','🌟 You know it!','🏆 Right!'][Math.floor(Math.random()*4)];
+    fb.style.color='#16a34a';
+  } else {
+    btn.classList.add('wrong');
+    document.querySelectorAll('.opt-btn').forEach(b=>{if(b.textContent.includes(correct))b.classList.add('correct');});
+    fb.textContent=`Not quite! That's ${correct}.`;
+    fb.style.color='#dc2626';
+  }
+  document.getElementById('factBox').classList.add('show');
+  document.getElementById('nextBtn').style.display='block';
+}
+function advance(){qIdx++;document.getElementById('qnum').textContent=Math.min(qIdx+1,quizList.length);nextQuestion();}
+function showResults(){
+  const e=correctCount>=8?'🏆':correctCount>=5?'⭐':'🌍';
+  const msg=correctCount>=8?'Geography Expert!':correctCount>=5?'Flag Champion!':'Keep Exploring!';
+  document.getElementById('quizArea').innerHTML=`
+    <div class="results-card">
+      <span class="results-emoji">${e}</span>
+      <div class="results-title">${msg}</div>
+      <div class="results-score">${correctCount}/10</div>
+      <div class="results-msg">You got ${correctCount} flags right! Score: ${score} pts</div>
+      <button class="next-btn" onclick="startQuiz()">🔄 Play Again!</button>
+    </div>`;
+}
+function renderLearn(){
+  document.getElementById('learnArea').innerHTML=`<div class="learn-grid">${FLAGS.map(f=>`
+    <div class="learn-card" onclick="showDetail('${f.name.replace(/'/g,"\\'")}')">
+      <span class="lc-flag">${f.flag}</span>
+      <div class="lc-name">${f.name}</div>
+      <div class="lc-cont">${f.cont}</div>
+    </div>`).join('')}</div>`;
+}
+function showDetail(name){
+  const f=FLAGS.find(x=>x.name===name);
+  if(!f)return;
+  document.getElementById('modalBox').innerHTML=`
+    <span class="modal-flag">${f.flag}</span>
+    <div class="modal-name">${f.name}</div>
+    <div class="modal-facts">
+      <div class="mf-row">🌍 <span><b>Continent:</b> ${f.cont}</span></div>
+      <div class="mf-row">🏛️ <span><b>Capital:</b> ${f.capital}</span></div>
+      <div class="mf-row">👥 <span><b>Population:</b> ${f.pop}</span></div>
+      <div class="mf-row">🗣️ <span><b>Language:</b> ${f.lang}</span></div>
+      <div class="mf-row">✨ <span>${f.fact}</span></div>
+    </div>
+    <button class="close-btn" onclick="closeModal()">Close</button>`;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function closeModal(){document.getElementById('modalOverlay').classList.remove('open');}
+startQuiz();
+</script>
+</body>
+</html>

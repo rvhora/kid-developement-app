@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🔨 Whack-a-Mole!</title>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: #1a6b2a;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 16px 10px 40px;
+    background-image:
+      radial-gradient(ellipse at 50% 0%, #2d9e45 0%, transparent 60%),
+      repeating-linear-gradient(90deg, transparent, transparent 60px, rgba(0,0,0,0.04) 60px, rgba(0,0,0,0.04) 61px),
+      repeating-linear-gradient(0deg, transparent, transparent 60px, rgba(0,0,0,0.04) 60px, rgba(0,0,0,0.04) 61px);
+  }
+
+  h1 {
+    font-family: 'Lilita One', cursive;
+    font-size: clamp(2.4rem, 7vw, 3.5rem);
+    color: #fff;
+    text-shadow: 3px 4px 0 #14521f, 0 0 30px rgba(255,220,50,0.4);
+    letter-spacing: 2px;
+    margin-bottom: 4px;
+  }
+
+  .hud {
+    display: flex;
+    gap: 16px;
+    margin: 10px 0 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .hud-box {
+    background: rgba(0,0,0,0.35);
+    border: 2px solid rgba(255,255,255,0.2);
+    border-radius: 14px;
+    padding: 8px 20px;
+    text-align: center;
+    backdrop-filter: blur(6px);
+  }
+  .hud-label { color: rgba(255,255,255,0.7); font-size: 0.75rem; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; }
+  .hud-val   { color: #fff; font-size: 1.5rem; font-weight: 800; line-height: 1.2; }
+  .hud-val.time-low { color: #ff6b6b; animation: pulse 0.5s infinite; }
+  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.1)} }
+
+  /* GRID */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    max-width: 400px;
+    width: 100%;
+    margin-bottom: 24px;
+  }
+
+  .hole-wrap {
+    position: relative;
+    aspect-ratio: 1;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  .hole-bg {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at 40% 40%, #3d2008, #1a0a02);
+    border: 4px solid #2d1505;
+    box-shadow: inset 0 8px 20px rgba(0,0,0,0.7), 0 4px 0 #0f0600;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .mole {
+    position: absolute;
+    bottom: -100%;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: clamp(2.5rem, 8vw, 3.8rem);
+    transition: bottom 0.15s cubic-bezier(0.34,1.4,0.64,1);
+    pointer-events: none;
+    filter: drop-shadow(0 -4px 8px rgba(0,0,0,0.5));
+    line-height: 1;
+  }
+
+  .hole-wrap.active .mole { bottom: 2%; }
+
+  .hole-wrap.whacked .mole {
+    bottom: -100%;
+    transition: bottom 0.1s ease-in;
+  }
+
+  .splat {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%) scale(0);
+    font-size: 2rem;
+    pointer-events: none;
+    z-index: 10;
+    transition: none;
+  }
+  .hole-wrap.whacked .splat {
+    animation: splatAnim 0.5s ease-out forwards;
+  }
+  @keyframes splatAnim {
+    0%   { transform: translate(-50%,-50%) scale(0); opacity: 1; }
+    40%  { transform: translate(-50%,-60%) scale(1.4); opacity: 1; }
+    100% { transform: translate(-50%,-80%) scale(1); opacity: 0; }
+  }
+
+  /* score pop */
+  .score-pop {
+    position: absolute;
+    top: 10%; left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Lilita One', cursive;
+    font-size: 1.4rem;
+    color: #ffd700;
+    text-shadow: 2px 2px 0 #8b6914;
+    pointer-events: none;
+    z-index: 20;
+    animation: popUp 0.7s ease-out forwards;
+  }
+  @keyframes popUp {
+    0%   { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateX(-50%) translateY(-40px) scale(1.3); }
+  }
+
+  /* dirt mound */
+  .mound {
+    position: absolute;
+    bottom: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 80%;
+    height: 30%;
+    background: radial-gradient(ellipse, #5c3a1e 0%, #3d2008 100%);
+    border-radius: 50% 50% 0 0;
+    z-index: 5;
+    pointer-events: none;
+  }
+
+  /* BUTTONS */
+  .btn-row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+
+  .big-btn {
+    font-family: 'Lilita One', cursive;
+    font-size: 1.2rem;
+    padding: 14px 36px;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.18s;
+    letter-spacing: 1px;
+  }
+  .big-btn.green {
+    background: linear-gradient(135deg, #ffd700, #ff9f00);
+    color: #3d2008;
+    box-shadow: 0 5px 0 #b87200, 0 8px 20px rgba(255,160,0,0.4);
+  }
+  .big-btn.green:hover { transform: translateY(-2px); box-shadow: 0 7px 0 #b87200, 0 10px 24px rgba(255,160,0,0.5); }
+  .big-btn.green:active { transform: translateY(2px); box-shadow: 0 3px 0 #b87200; }
+
+  .diff-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .diff-btn {
+    font-family: 'Lilita One', cursive;
+    font-size: 0.9rem;
+    padding: 8px 20px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-radius: 50px;
+    background: rgba(0,0,0,0.25);
+    color: rgba(255,255,255,0.7);
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .diff-btn.active, .diff-btn:hover {
+    background: rgba(255,215,0,0.25);
+    border-color: #ffd700;
+    color: #ffd700;
+  }
+
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    gap: 14px;
+    padding: 20px;
+  }
+  .overlay-box {
+    background: #1a6b2a;
+    border: 3px solid rgba(255,215,0,0.5);
+    border-radius: 28px;
+    padding: 36px 40px;
+    text-align: center;
+    max-width: 340px;
+    width: 100%;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+  .overlay-box h2 { font-family: 'Lilita One', cursive; font-size: 2.5rem; color: #ffd700; text-shadow: 3px 3px 0 #8b6914; margin-bottom: 8px; }
+  .overlay-box p  { color: rgba(255,255,255,0.85); font-size: 1.05rem; font-weight: 700; margin-bottom: 6px; }
+</style>
+</head>
+<body>
+
+<h1>🔨 Whack-a-Mole!</h1>
+
+<div class="hud">
+  <div class="hud-box"><div class="hud-label">Score</div><div class="hud-val" id="score">0</div></div>
+  <div class="hud-box"><div class="hud-label">Best</div><div class="hud-val" id="best">0</div></div>
+  <div class="hud-box"><div class="hud-label">Time</div><div class="hud-val" id="timer">30</div></div>
+  <div class="hud-box"><div class="hud-label">Combo</div><div class="hud-val" id="combo">x1</div></div>
+</div>
+
+<div class="diff-row">
+  <button class="diff-btn active" data-speed="800" onclick="setDiff(this,800,'🐢 Easy')">🐢 Easy</button>
+  <button class="diff-btn"        data-speed="550" onclick="setDiff(this,550,'⚡ Medium')">⚡ Medium</button>
+  <button class="diff-btn"        data-speed="350" onclick="setDiff(this,350,'🔥 Hard')">🔥 Hard</button>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<div class="btn-row">
+  <button class="big-btn green" onclick="startGame()">▶ Start Game</button>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="overlay-box">
+    <h2>🔨 Whack!</h2>
+    <p>Tap the moles as fast as you can!</p>
+    <p>Build combos for bonus points! 🔥</p>
+    <br>
+    <button class="big-btn green" onclick="startGame(); document.getElementById('overlay').style.display='none'">▶ Play!</button>
+  </div>
+</div>
+
+<script>
+const MOLES  = ['🐭','🐹','🦔','🐿️','🦫'];
+const BADDIES= ['💣','☠️'];
+const GRID_SIZE = 9;
+let score=0, best=0, timeLeft=30, gameRunning=false;
+let moleTimers=[], countdownTimer, comboCount=1, lastWhack=0;
+let moleSpeed = 800;
+
+// Build grid
+const grid = document.getElementById('grid');
+for (let i=0; i<GRID_SIZE; i++) {
+  const wrap = document.createElement('div');
+  wrap.className = 'hole-wrap';
+  wrap.dataset.idx = i;
+  wrap.innerHTML = `
+    <div class="hole-bg">
+      <div class="mole" id="mole${i}">🐭</div>
+      <div class="mound"></div>
+    </div>
+    <div class="splat" id="splat${i}">💥</div>
+  `;
+  wrap.addEventListener('click', () => whack(i));
+  wrap.addEventListener('touchstart', e => { e.preventDefault(); whack(i); }, {passive:false});
+  grid.appendChild(wrap);
+}
+
+function setDiff(btn, speed, label) {
+  moleSpeed = speed;
+  document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function startGame() {
+  document.getElementById('overlay').style.display = 'none';
+  clearAll();
+  score=0; timeLeft=30; comboCount=1; gameRunning=true;
+  updateHUD();
+  spawnLoop();
+  countdownTimer = setInterval(() => {
+    timeLeft--;
+    const el = document.getElementById('timer');
+    el.textContent = timeLeft;
+    el.className = 'hud-val' + (timeLeft <= 5 ? ' time-low' : '');
+    if (timeLeft <= 0) endGame();
+  }, 1000);
+}
+
+function clearAll() {
+  clearInterval(countdownTimer);
+  moleTimers.forEach(t => clearTimeout(t));
+  moleTimers = [];
+  for (let i=0; i<GRID_SIZE; i++) {
+    const w = grid.children[i];
+    w.classList.remove('active','whacked');
+    document.getElementById('mole'+i).textContent = MOLES[0];
+  }
+}
+
+function spawnLoop() {
+  if (!gameRunning) return;
+  const available = [];
+  for (let i=0; i<GRID_SIZE; i++) {
+    if (!grid.children[i].classList.contains('active')) available.push(i);
+  }
+  if (available.length > 0) {
+    const idx = available[Math.floor(Math.random()*available.length)];
+    const isBaddie = Math.random() < 0.15;
+    const emoji = isBaddie
+      ? BADDIES[Math.floor(Math.random()*BADDIES.length)]
+      : MOLES[Math.floor(Math.random()*MOLES.length)];
+    document.getElementById('mole'+idx).textContent = emoji;
+    grid.children[idx].dataset.bad = isBaddie ? '1' : '0';
+    grid.children[idx].classList.add('active');
+    const t = setTimeout(() => {
+      if (grid.children[idx].classList.contains('active')) {
+        grid.children[idx].classList.remove('active');
+        if (!isBaddie) { comboCount = 1; updateHUD(); } // missed - reset combo
+      }
+    }, moleSpeed + 200);
+    moleTimers.push(t);
+  }
+  const next = moleSpeed * (0.6 + Math.random()*0.6);
+  moleTimers.push(setTimeout(spawnLoop, next));
+}
+
+function whack(idx) {
+  if (!gameRunning) return;
+  const wrap = grid.children[idx];
+  if (!wrap.classList.contains('active')) return;
+
+  const isBaddie = wrap.dataset.bad === '1';
+  wrap.classList.remove('active');
+  wrap.classList.add('whacked');
+
+  // splat animation reset
+  const splat = document.getElementById('splat'+idx);
+  splat.style.animation = 'none';
+  splat.offsetHeight; // reflow
+  splat.style.animation = '';
+
+  if (isBaddie) {
+    splat.textContent = '💥';
+    score = Math.max(0, score - 15);
+    comboCount = 1;
+    showPop(wrap, '-15');
+  } else {
+    splat.textContent = '⭐';
+    const now = Date.now();
+    if (now - lastWhack < 1200) comboCount = Math.min(comboCount + 1, 8);
+    else comboCount = 1;
+    lastWhack = now;
+    const pts = 10 * comboCount;
+    score += pts;
+    showPop(wrap, `+${pts}${comboCount>1?' 🔥':''}`);
+  }
+  updateHUD();
+
+  setTimeout(() => wrap.classList.remove('whacked'), 500);
+}
+
+function showPop(parent, text) {
+  const pop = document.createElement('div');
+  pop.className = 'score-pop';
+  pop.textContent = text;
+  parent.appendChild(pop);
+  setTimeout(() => pop.remove(), 700);
+}
+
+function updateHUD() {
+  document.getElementById('score').textContent = score;
+  document.getElementById('combo').textContent = comboCount > 1 ? `x${comboCount}` : 'x1';
+}
+
+function endGame() {
+  gameRunning = false;
+  clearAll();
+  if (score > best) best = score;
+  document.getElementById('best').textContent = best;
+  const ov = document.getElementById('overlay');
+  const rank = score>=200?'🏆 Champion!':score>=100?'⭐ Great!':score>=50?'👍 Good!':'🎯 Keep Going!';
+  ov.innerHTML = `<div class="overlay-box">
+    <h2>${rank}</h2>
+    <p>Score: <b style="color:#ffd700;font-size:1.3rem">${score}</b></p>
+    <p>Best: ${best}</p>
+    <br>
+    <button class="big-btn green" onclick="startGame()">▶ Play Again</button>
+  </div>`;
+  ov.style.display = 'flex';
+}
+</script>
+</body>
+</html>

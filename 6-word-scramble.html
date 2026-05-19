@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🔀 Word Scramble</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Karla:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d1a;
+    --surface: #16163a;
+    --accent: #7b61ff;
+    --glow: rgba(123,97,255,0.4);
+    --gold: #ffc837;
+    --green: #00e5a0;
+    --red: #ff4d6d;
+    --text: #e8e6ff;
+    --muted: rgba(232,230,255,0.5);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Karla', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 12px 48px;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 20% 10%, rgba(123,97,255,0.15) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 50% at 80% 90%, rgba(0,229,160,0.08) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 7vw, 3.2rem);
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -1px;
+    margin-bottom: 4px;
+    position: relative;
+  }
+  h1 span { color: var(--accent); }
+
+  .sub { color: var(--muted); font-size: 0.95rem; margin-bottom: 24px; }
+
+  /* HUD */
+  .hud {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .stat-pill {
+    background: var(--surface);
+    border: 1px solid rgba(123,97,255,0.25);
+    border-radius: 50px;
+    padding: 9px 20px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .stat-pill b { color: var(--text); font-size: 1rem; }
+
+  /* CARD */
+  .card {
+    background: var(--surface);
+    border: 1px solid rgba(123,97,255,0.2);
+    border-radius: 28px;
+    padding: 36px 28px;
+    max-width: 540px;
+    width: 100%;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.03);
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  }
+
+  .category-badge {
+    display: inline-block;
+    background: rgba(123,97,255,0.15);
+    border: 1px solid rgba(123,97,255,0.35);
+    border-radius: 50px;
+    padding: 4px 14px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  .word-emoji { font-size: 4rem; text-align: center; margin-bottom: 8px; animation: floatAnim 3s ease-in-out infinite; }
+  @keyframes floatAnim { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+
+  .hint { color: var(--muted); font-size: 0.95rem; text-align: center; margin-bottom: 24px; min-height: 20px; }
+
+  /* SCRAMBLED LETTERS */
+  .scrambled {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+  }
+  .scr-tile {
+    width: 52px; height: 60px;
+    background: rgba(123,97,255,0.12);
+    border: 2px solid rgba(123,97,255,0.35);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .scr-tile:hover:not(.used) { background: rgba(123,97,255,0.3); transform: translateY(-4px) scale(1.05); border-color: var(--accent); }
+  .scr-tile.used { opacity: 0.25; cursor: default; transform: none; }
+
+  /* ANSWER SLOTS */
+  .answer-row {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+  .ans-slot {
+    width: 52px; height: 60px;
+    border-radius: 14px;
+    border: 2px dashed rgba(255,255,255,0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--text);
+    transition: all 0.2s;
+    cursor: pointer;
+    background: rgba(255,255,255,0.03);
+    position: relative;
+  }
+  .ans-slot.filled { border-color: var(--accent); background: rgba(123,97,255,0.12); }
+  .ans-slot.correct-flash { border-color: var(--green); background: rgba(0,229,160,0.12); animation: correctFlash 0.4s ease; }
+  .ans-slot.wrong-flash   { border-color: var(--red);   background: rgba(255,77,109,0.12); animation: shake 0.4s ease; }
+
+  @keyframes correctFlash { 0%,100%{transform:scale(1)} 50%{transform:scale(1.08)} }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+
+  /* CONTROLS */
+  .ctrl-row {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 4px;
+  }
+  .ctrl-btn {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    padding: 11px 26px;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .ctrl-btn.purple { background: var(--accent); color: #fff; box-shadow: 0 4px 16px var(--glow); }
+  .ctrl-btn.outline { background: transparent; color: var(--muted); border: 1.5px solid rgba(255,255,255,0.15); }
+  .ctrl-btn:hover { transform: scale(1.05); }
+  .ctrl-btn.purple:hover { box-shadow: 0 6px 24px var(--glow); }
+
+  .feedback {
+    text-align: center;
+    font-size: 1.2rem;
+    font-weight: 700;
+    min-height: 32px;
+    margin-top: 16px;
+    color: var(--green);
+    transition: all 0.3s;
+  }
+
+  /* PROGRESS */
+  .prog-row {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .prog-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.15);
+    transition: all 0.3s;
+  }
+  .prog-dot.done  { background: var(--green); box-shadow: 0 0 8px rgba(0,229,160,0.6); }
+  .prog-dot.curr  { background: var(--accent); box-shadow: 0 0 8px var(--glow); transform: scale(1.3); }
+
+  /* TIMER RING */
+  .timer-ring-wrap {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 16px;
+  }
+  .timer-ring {
+    position: relative;
+    width: 64px; height: 64px;
+  }
+  .timer-ring svg { transform: rotate(-90deg); }
+  .ring-bg { fill: none; stroke: rgba(123,97,255,0.15); stroke-width: 5; }
+  .ring-fg { fill: none; stroke: var(--accent); stroke-width: 5; stroke-linecap: round; transition: stroke-dashoffset 1s linear; }
+  .ring-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--text);
+  }
+</style>
+</head>
+<body>
+<h1>🔀 Word <span>Scramble</span></h1>
+<p class="sub">Unscramble the letters to find the word!</p>
+
+<div class="hud">
+  <div class="stat-pill">⭐ Score <b id="score">0</b></div>
+  <div class="stat-pill">✅ Done <b id="done">0</b>/15</div>
+  <div class="stat-pill">💡 Hints <b id="hints">3</b></div>
+</div>
+
+<div class="prog-row" id="progRow"></div>
+
+<div class="card">
+  <div class="timer-ring-wrap">
+    <div class="timer-ring">
+      <svg width="64" height="64" viewBox="0 0 64 64">
+        <circle class="ring-bg" cx="32" cy="32" r="28"/>
+        <circle class="ring-fg" id="ringFg" cx="32" cy="32" r="28" stroke-dasharray="175.9" stroke-dashoffset="0"/>
+      </svg>
+      <div class="ring-text" id="ringText">20</div>
+    </div>
+  </div>
+
+  <div style="text-align:center">
+    <span class="category-badge" id="catBadge">Animals</span>
+  </div>
+  <div class="word-emoji" id="wordEmoji">🐱</div>
+  <div class="hint" id="hintText">Tap 💡 for a hint</div>
+
+  <div class="scrambled" id="scrambedRow"></div>
+  <div class="answer-row" id="answerRow"></div>
+
+  <div class="ctrl-row">
+    <button class="ctrl-btn outline" onclick="useHint()">💡 Hint</button>
+    <button class="ctrl-btn outline" onclick="clearAnswer()">⌫ Clear</button>
+    <button class="ctrl-btn purple" onclick="submitAnswer()">✅ Check</button>
+  </div>
+  <div class="feedback" id="feedback"></div>
+</div>
+
+<script>
+const WORDS = [
+  { word:'CAT',     emoji:'🐱', cat:'Animals',  hint:'Meows and purrs' },
+  { word:'ELEPHANT',emoji:'🐘', cat:'Animals',  hint:'Has a long trunk' },
+  { word:'PIZZA',   emoji:'🍕', cat:'Food',     hint:'Cheesy round food' },
+  { word:'RAINBOW', emoji:'🌈', cat:'Nature',   hint:'After the rain' },
+  { word:'ROCKET',  emoji:'🚀', cat:'Space',    hint:'Goes to the moon' },
+  { word:'DRAGON',  emoji:'🐉', cat:'Fantasy',  hint:'Breathes fire' },
+  { word:'CASTLE',  emoji:'🏰', cat:'Places',   hint:'Where kings live' },
+  { word:'DOLPHIN', emoji:'🐬', cat:'Animals',  hint:'Swims and jumps' },
+  { word:'MUSIC',   emoji:'🎵', cat:'Arts',     hint:'Made of notes' },
+  { word:'PLANET',  emoji:'🪐', cat:'Space',    hint:'Orbits a star' },
+  { word:'JUNGLE',  emoji:'🌿', cat:'Nature',   hint:'Dense tropical forest' },
+  { word:'ROBOT',   emoji:'🤖', cat:'Tech',     hint:'A machine that thinks' },
+  { word:'OCEAN',   emoji:'🌊', cat:'Nature',   hint:'Huge body of water' },
+  { word:'VOLCANO', emoji:'🌋', cat:'Nature',   hint:'Erupts with lava' },
+  { word:'WIZARD',  emoji:'🧙', cat:'Fantasy',  hint:'Casts magic spells' },
+];
+
+let wordList = shuffle([...WORDS]);
+let wIdx = 0, score = 0, hintsLeft = 3;
+let answerArr = [], tileMap = [], timerVal = 0, timerInt;
+const CIRC = 175.9;
+
+function shuffle(arr) { return arr.sort(()=>Math.random()-0.5); }
+
+function buildProgress() {
+  const row = document.getElementById('progRow');
+  row.innerHTML = '';
+  wordList.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'prog-dot' + (i < wIdx ? ' done' : i === wIdx ? ' curr' : '');
+    row.appendChild(d);
+  });
+}
+
+function loadWord() {
+  clearInterval(timerInt);
+  if (wIdx >= wordList.length) { endGame(); return; }
+  const w = wordList[wIdx];
+  answerArr = new Array(w.word.length).fill('');
+  document.getElementById('catBadge').textContent = w.cat;
+  document.getElementById('wordEmoji').textContent = w.emoji;
+  document.getElementById('hintText').textContent = 'Tap 💡 for a hint';
+  document.getElementById('feedback').textContent = '';
+  buildProgress();
+  buildTiles(w.word);
+  buildSlots(w.word.length);
+  startTimer(20);
+}
+
+function buildTiles(word) {
+  const letters = shuffle(word.split(''));
+  tileMap = letters.map((l, i) => ({ letter: l, id: i, used: false }));
+  const row = document.getElementById('scrambedRow');
+  row.innerHTML = '';
+  tileMap.forEach((t, i) => {
+    const tile = document.createElement('div');
+    tile.className = 'scr-tile';
+    tile.textContent = t.letter;
+    tile.dataset.tidx = i;
+    tile.onclick = () => pickTile(i);
+    row.appendChild(tile);
+  });
+}
+
+function buildSlots(len) {
+  const row = document.getElementById('answerRow');
+  row.innerHTML = '';
+  for (let i = 0; i < len; i++) {
+    const slot = document.createElement('div');
+    slot.className = 'ans-slot';
+    slot.dataset.sidx = i;
+    slot.onclick = () => unpickSlot(i);
+    row.appendChild(slot);
+  }
+}
+
+function pickTile(tidx) {
+  if (tileMap[tidx].used) return;
+  const freeSlot = answerArr.findIndex(a => a === '');
+  if (freeSlot === -1) return;
+  tileMap[tidx].used = true;
+  answerArr[freeSlot] = tidx;
+  refreshUI();
+}
+
+function unpickSlot(sidx) {
+  const tidx = answerArr[sidx];
+  if (tidx === '') return;
+  tileMap[tidx].used = false;
+  answerArr[sidx] = '';
+  refreshUI();
+}
+
+function clearAnswer() {
+  answerArr = new Array(wordList[wIdx].word.length).fill('');
+  tileMap.forEach(t => t.used = false);
+  refreshUI();
+}
+
+function refreshUI() {
+  tileMap.forEach((t, i) => {
+    const el = document.querySelector(`.scr-tile[data-tidx="${i}"]`);
+    if (el) el.classList.toggle('used', t.used);
+  });
+  answerArr.forEach((tidx, i) => {
+    const slot = document.querySelector(`.ans-slot[data-sidx="${i}"]`);
+    if (!slot) return;
+    if (tidx !== '') {
+      slot.textContent = tileMap[tidx].letter;
+      slot.classList.add('filled');
+    } else {
+      slot.textContent = '';
+      slot.classList.remove('filled');
+    }
+  });
+}
+
+function submitAnswer() {
+  const w = wordList[wIdx];
+  const attempt = answerArr.map(tidx => tidx === '' ? '' : tileMap[tidx].letter).join('');
+  if (attempt.includes('')) {
+    document.getElementById('feedback').textContent = '🤔 Fill in all the letters!';
+    return;
+  }
+  const slots = document.querySelectorAll('.ans-slot');
+  if (attempt === w.word) {
+    slots.forEach(s => { s.classList.add('correct-flash'); s.classList.remove('wrong-flash'); });
+    const bonus = Math.ceil(timerVal / 2);
+    score += 10 + bonus;
+    document.getElementById('score').textContent = score;
+    document.getElementById('done').textContent = wIdx + 1;
+    document.getElementById('feedback').textContent = `🎉 Correct! +${10+bonus} pts`;
+    clearInterval(timerInt);
+    setTimeout(() => { wIdx++; loadWord(); }, 1200);
+  } else {
+    slots.forEach(s => { s.classList.add('wrong-flash'); s.classList.remove('correct-flash'); });
+    document.getElementById('feedback').textContent = `❌ Try again!`;
+    setTimeout(() => slots.forEach(s => s.classList.remove('wrong-flash')), 500);
+    clearAnswer();
+  }
+}
+
+function useHint() {
+  if (hintsLeft <= 0) { document.getElementById('feedback').textContent = '😅 No hints left!'; return; }
+  hintsLeft--;
+  document.getElementById('hints').textContent = hintsLeft;
+  document.getElementById('hintText').textContent = '💡 ' + wordList[wIdx].hint;
+}
+
+function startTimer(seconds) {
+  timerVal = seconds;
+  updateRing();
+  timerInt = setInterval(() => {
+    timerVal--;
+    updateRing();
+    if (timerVal <= 0) {
+      clearInterval(timerInt);
+      document.getElementById('feedback').textContent = `⏰ Time up! Word: ${wordList[wIdx].word}`;
+      setTimeout(() => { wIdx++; loadWord(); }, 1800);
+    }
+  }, 1000);
+}
+
+function updateRing() {
+  const pct = timerVal / 20;
+  const offset = CIRC * (1 - pct);
+  document.getElementById('ringFg').style.strokeDashoffset = offset;
+  document.getElementById('ringFg').style.stroke = timerVal <= 5 ? '#ff4d6d' : timerVal <= 10 ? '#ffc837' : '#7b61ff';
+  document.getElementById('ringText').textContent = timerVal;
+}
+
+function endGame() {
+  clearInterval(timerInt);
+  document.getElementById('scrambedRow').innerHTML = '';
+  document.getElementById('answerRow').innerHTML = '';
+  document.getElementById('feedback').textContent = `🏆 Final Score: ${score} pts!`;
+  document.getElementById('hintText').textContent = 'Game Over! Refresh to play again.';
+}
+
+loadWord();
+</script>
+</body>
+</html>

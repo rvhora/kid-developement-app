@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌟 Fun Learning World!</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sky: #fff9f0;
+    --purple: #7c3aed;
+    --pink: #ec4899;
+    --yellow: #fbbf24;
+    --green: #10b981;
+    --blue: #3b82f6;
+    --orange: #f97316;
+    --red: #ef4444;
+    --card-shadow: 0 8px 32px rgba(124,58,237,0.13);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--sky);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Floating stars background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(circle at 10% 20%, rgba(251,191,36,0.12) 0%, transparent 40%),
+      radial-gradient(circle at 90% 80%, rgba(236,72,153,0.10) 0%, transparent 40%),
+      radial-gradient(circle at 50% 50%, rgba(124,58,237,0.06) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .page { position: relative; z-index: 1; }
+
+  /* ── HEADER ── */
+  header {
+    text-align: center;
+    padding: 32px 16px 16px;
+  }
+
+  .logo {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(2rem, 6vw, 3.5rem);
+    background: linear-gradient(135deg, var(--purple), var(--pink), var(--orange));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: float 3s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  .stars-row {
+    font-size: 1.4rem;
+    letter-spacing: 4px;
+    margin-top: 4px;
+  }
+
+  /* ── SCORE BAR ── */
+  .score-bar {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    flex-wrap: wrap;
+    padding: 12px 16px;
+  }
+
+  .badge {
+    background: white;
+    border-radius: 50px;
+    padding: 8px 20px;
+    font-weight: 800;
+    font-size: 1rem;
+    box-shadow: var(--card-shadow);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* ── NAV TABS ── */
+  .tabs {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 16px;
+  }
+
+  .tab-btn {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.05rem;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: white;
+    color: #555;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+  }
+
+  .tab-btn:hover, .tab-btn.active {
+    transform: scale(1.08) translateY(-2px);
+    color: white;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.18);
+  }
+
+  .tab-btn[data-tab="counting"].active  { background: var(--blue); }
+  .tab-btn[data-tab="shapes"].active    { background: var(--green); }
+  .tab-btn[data-tab="quiz"].active      { background: var(--orange); }
+  .tab-btn[data-tab="coding"].active    { background: var(--purple); }
+  .tab-btn[data-tab="draw"].active      { background: var(--pink); }
+
+  /* ── PANELS ── */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .section {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 16px 16px 48px;
+  }
+
+  .section-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.8rem;
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  /* ── COUNTING GAME ── */
+  .count-display {
+    background: white;
+    border-radius: 28px;
+    padding: 32px 24px;
+    text-align: center;
+    box-shadow: var(--card-shadow);
+    margin-bottom: 24px;
+  }
+
+  .emoji-grid {
+    font-size: clamp(2rem, 6vw, 3rem);
+    line-height: 1.6;
+    min-height: 120px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    padding: 16px;
+    background: linear-gradient(135deg, #f0f4ff, #fdf0ff);
+    border-radius: 20px;
+    margin-bottom: 20px;
+    transition: all 0.3s;
+  }
+
+  .count-question {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: #333;
+    margin-bottom: 16px;
+  }
+
+  .count-options {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .opt-btn {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.8rem;
+    width: 72px;
+    height: 72px;
+    border: 4px solid transparent;
+    border-radius: 20px;
+    background: white;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.10);
+    cursor: pointer;
+    transition: all 0.18s;
+    color: #333;
+  }
+
+  .opt-btn:hover { transform: scale(1.12); }
+  .opt-btn.correct { background: #d1fae5; border-color: var(--green); animation: pop 0.4s; }
+  .opt-btn.wrong   { background: #fee2e2; border-color: var(--red); animation: shake 0.4s; }
+
+  @keyframes pop   { 0%,100%{transform:scale(1)} 50%{transform:scale(1.25)} }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
+
+  .feedback {
+    font-size: 1.5rem;
+    font-weight: 800;
+    min-height: 36px;
+    text-align: center;
+    margin-top: 12px;
+    transition: all 0.3s;
+  }
+
+  .next-btn {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.2rem;
+    padding: 14px 40px;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    background: linear-gradient(135deg, var(--purple), var(--pink));
+    color: white;
+    margin: 16px auto;
+    display: block;
+    box-shadow: 0 4px 16px rgba(124,58,237,0.35);
+    transition: all 0.2s;
+  }
+
+  .next-btn:hover { transform: scale(1.06); }
+
+  /* ── SHAPES ── */
+  .shapes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 16px;
+  }
+
+  .shape-card {
+    background: white;
+    border-radius: 24px;
+    padding: 24px 16px;
+    text-align: center;
+    box-shadow: var(--card-shadow);
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 3px solid transparent;
+  }
+
+  .shape-card:hover { transform: translateY(-6px) scale(1.03); }
+  .shape-card.popped { animation: pop 0.5s; border-color: var(--yellow); }
+
+  .shape-svg { display: block; margin: 0 auto 12px; }
+
+  .shape-name {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.2rem;
+    color: #444;
+  }
+
+  .shape-fun {
+    font-size: 0.85rem;
+    color: #888;
+    margin-top: 4px;
+  }
+
+  /* ── MATH QUIZ ── */
+  .quiz-card {
+    background: white;
+    border-radius: 28px;
+    padding: 36px 28px;
+    text-align: center;
+    box-shadow: var(--card-shadow);
+    max-width: 460px;
+    margin: 0 auto;
+  }
+
+  .quiz-problem {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(2.5rem, 8vw, 4rem);
+    color: #222;
+    margin-bottom: 28px;
+    letter-spacing: 4px;
+  }
+
+  .quiz-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .quiz-opt {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.6rem;
+    padding: 18px;
+    border: 4px solid #e5e7eb;
+    border-radius: 18px;
+    background: white;
+    cursor: pointer;
+    transition: all 0.18s;
+    color: #333;
+  }
+
+  .quiz-opt:hover { border-color: var(--orange); background: #fff7ed; }
+  .quiz-opt.correct { border-color: var(--green); background: #d1fae5; color: #065f46; }
+  .quiz-opt.wrong   { border-color: var(--red);   background: #fee2e2; color: #991b1b; }
+
+  /* ── CODING INTRO ── */
+  .code-grid {
+    display: grid;
+    gap: 18px;
+  }
+
+  .code-card {
+    background: white;
+    border-radius: 24px;
+    padding: 24px;
+    box-shadow: var(--card-shadow);
+    border-left: 6px solid var(--purple);
+  }
+
+  .code-card-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.3rem;
+    color: var(--purple);
+    margin-bottom: 10px;
+  }
+
+  .code-block {
+    font-family: 'Courier New', monospace;
+    font-size: 1rem;
+    background: #1e1b4b;
+    color: #a5b4fc;
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin: 10px 0;
+    line-height: 1.8;
+    overflow-x: auto;
+  }
+
+  .code-block .kw   { color: #f472b6; }
+  .code-block .fn   { color: #fbbf24; }
+  .code-block .str  { color: #6ee7b7; }
+  .code-block .num  { color: #fb923c; }
+  .code-block .cm   { color: #6b7280; font-style: italic; }
+
+  .run-btn {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1rem;
+    padding: 10px 28px;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    background: linear-gradient(135deg, var(--purple), var(--blue));
+    color: white;
+    margin-top: 10px;
+    box-shadow: 0 4px 14px rgba(124,58,237,0.3);
+    transition: all 0.2s;
+  }
+
+  .run-btn:hover { transform: scale(1.06); }
+
+  .code-output {
+    margin-top: 10px;
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--green);
+    min-height: 28px;
+  }
+
+  /* ── DRAW PAD ── */
+  .draw-section { text-align: center; }
+
+  #drawCanvas {
+    border-radius: 24px;
+    box-shadow: var(--card-shadow);
+    cursor: crosshair;
+    touch-action: none;
+    display: block;
+    margin: 0 auto;
+    background: white;
+    max-width: 100%;
+  }
+
+  .draw-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  .color-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 3px solid white;
+    cursor: pointer;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    transition: all 0.2s;
+  }
+
+  .color-btn:hover, .color-btn.active {
+    transform: scale(1.25);
+    border-color: #333;
+  }
+
+  .draw-tool-btn {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1rem;
+    padding: 10px 22px;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    background: white;
+    color: #333;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    transition: all 0.2s;
+  }
+
+  .draw-tool-btn:hover { background: #f3f4f6; transform: scale(1.05); }
+
+  .size-slider {
+    width: 120px;
+    cursor: pointer;
+    accent-color: var(--pink);
+  }
+
+  /* ── CELEBRATION ── */
+  .confetti-container {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  .confetti-piece {
+    position: absolute;
+    width: 10px; height: 10px;
+    border-radius: 2px;
+    animation: confettiFall 1.5s ease-out forwards;
+  }
+
+  @keyframes confettiFall {
+    0%   { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* ── PROGRESS STARS ── */
+  .star-meter {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin: 12px 0;
+    font-size: 1.6rem;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <div class="logo">🌟 Fun Learning World! 🌟</div>
+    <div class="stars-row">✨ For Curious Kids ✨</div>
+  </header>
+
+  <div class="score-bar">
+    <div class="badge">⭐ Stars: <span id="totalStars">0</span></div>
+    <div class="badge">🏆 Level: <span id="levelLabel">Beginner</span></div>
+    <div class="badge">🎯 Streak: <span id="streak">0</span></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="counting">🍎 Counting</button>
+    <button class="tab-btn"        data-tab="shapes">🔺 Shapes</button>
+    <button class="tab-btn"        data-tab="quiz">➕ Math Quiz</button>
+    <button class="tab-btn"        data-tab="coding">💻 Coding!</button>
+    <button class="tab-btn"        data-tab="draw">🎨 Draw</button>
+  </div>
+
+  <!-- ── COUNTING GAME ── -->
+  <div class="panel active" id="panel-counting">
+    <div class="section">
+      <div class="section-title" style="color:var(--blue)">🍎 Count the Fruits!</div>
+      <div class="count-display">
+        <div class="emoji-grid" id="emojiGrid"></div>
+        <div class="count-question" id="countQ">How many do you see?</div>
+        <div class="count-options" id="countOpts"></div>
+        <div class="feedback" id="countFeedback"></div>
+        <div class="star-meter" id="countStars"></div>
+      </div>
+      <button class="next-btn" onclick="newCountQ()">✨ New Question!</button>
+    </div>
+  </div>
+
+  <!-- ── SHAPES ── -->
+  <div class="panel" id="panel-shapes">
+    <div class="section">
+      <div class="section-title" style="color:var(--green)">🔺 Learn Shapes!</div>
+      <p style="text-align:center;margin-bottom:20px;font-size:1.1rem;color:#555;">Tap a shape to learn about it!</p>
+      <div class="shapes-grid" id="shapesGrid"></div>
+      <div class="feedback" id="shapeFeedback" style="text-align:center;margin-top:20px;font-size:1.3rem;"></div>
+    </div>
+  </div>
+
+  <!-- ── MATH QUIZ ── -->
+  <div class="panel" id="panel-quiz">
+    <div class="section">
+      <div class="section-title" style="color:var(--orange)">➕ Math Quiz!</div>
+      <div class="quiz-card">
+        <div class="quiz-problem" id="quizProblem">3 + 2 = ?</div>
+        <div class="quiz-options" id="quizOpts"></div>
+        <div class="feedback" id="quizFeedback" style="margin-top:16px;"></div>
+        <div class="star-meter" id="quizStars"></div>
+      </div>
+      <button class="next-btn" style="background:linear-gradient(135deg,var(--orange),var(--yellow));margin-top:20px;" onclick="newMathQ()">🎲 New Problem!</button>
+    </div>
+  </div>
+
+  <!-- ── CODING INTRO ── -->
+  <div class="panel" id="panel-coding">
+    <div class="section">
+      <div class="section-title" style="color:var(--purple)">💻 Intro to Coding!</div>
+      <div class="code-grid">
+
+        <div class="code-card">
+          <div class="code-card-title">🗣️ How Computers Say Hello</div>
+          <p style="color:#555;font-size:0.95rem;">This is real code! Click <b>Run</b> to see what happens.</p>
+          <div class="code-block">
+<span class="cm">// Tell the computer to say something!</span>
+<span class="kw">let</span> myName = <span class="str">"Aanya"</span>;
+<span class="fn">alert</span>(<span class="str">"Hello, "</span> + myName + <span class="str">"! 👋"</span>);
+          </div>
+          <button class="run-btn" onclick="runCode1()">▶ Run!</button>
+          <div class="code-output" id="out1"></div>
+        </div>
+
+        <div class="code-card" style="border-color:var(--green)">
+          <div class="code-card-title" style="color:var(--green)">🔢 Computers Can Add!</div>
+          <div class="code-block">
+<span class="cm">// Computers are great at math!</span>
+<span class="kw">let</span> apples = <span class="num">5</span>;
+<span class="kw">let</span> oranges = <span class="num">3</span>;
+<span class="kw">let</span> total = apples + oranges;
+<span class="fn">alert</span>(<span class="str">"Total fruit: "</span> + total + <span class="str">" 🍊"</span>);
+          </div>
+          <button class="run-btn" style="background:linear-gradient(135deg,var(--green),var(--blue));" onclick="runCode2()">▶ Run!</button>
+          <div class="code-output" id="out2"></div>
+        </div>
+
+        <div class="code-card" style="border-color:var(--orange)">
+          <div class="code-card-title" style="color:var(--orange)">🔁 Computers Repeat Things</div>
+          <div class="code-block">
+<span class="cm">// A loop runs the same code many times!</span>
+<span class="kw">for</span> (<span class="kw">let</span> i = <span class="num">1</span>; i &lt;= <span class="num">5</span>; i++) {
+  <span class="fn">alert</span>(<span class="str">"⭐ Star number: "</span> + i);
+}
+          </div>
+          <button class="run-btn" style="background:linear-gradient(135deg,var(--orange),var(--pink));" onclick="runCode3()">▶ Run!</button>
+          <div class="code-output" id="out3"></div>
+        </div>
+
+        <div class="code-card" style="border-color:var(--pink)">
+          <div class="code-card-title" style="color:var(--pink)">🌈 Make Choices with IF</div>
+          <div class="code-block">
+<span class="cm">// If...else is like a yes/no question!</span>
+<span class="kw">let</span> score = <span class="num">10</span>;
+<span class="kw">if</span> (score &gt; <span class="num">5</span>) {
+  <span class="fn">alert</span>(<span class="str">"🏆 Great job! High score!"</span>);
+} <span class="kw">else</span> {
+  <span class="fn">alert</span>(<span class="str">"Keep trying! You got this!"</span>);
+}
+          </div>
+          <button class="run-btn" style="background:linear-gradient(135deg,var(--pink),var(--purple));" onclick="runCode4()">▶ Run!</button>
+          <div class="code-output" id="out4"></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ── DRAWING PAD ── -->
+  <div class="panel" id="panel-draw">
+    <div class="section">
+      <div class="section-title" style="color:var(--pink)">🎨 Draw Anything!</div>
+      <div class="draw-section">
+        <canvas id="drawCanvas" width="680" height="420"></canvas>
+        <div class="draw-controls">
+          <button class="color-btn active" style="background:#ef4444" data-color="#ef4444" onclick="setColor(this)"></button>
+          <button class="color-btn" style="background:#f97316" data-color="#f97316" onclick="setColor(this)"></button>
+          <button class="color-btn" style="background:#fbbf24" data-color="#fbbf24" onclick="setColor(this)"></button>
+          <button class="color-btn" style="background:#10b981" data-color="#10b981" onclick="setColor(this)"></button>
+          <button class="color-btn" style="background:#3b82f6" data-color="#3b82f6" onclick="setColor(this)"></button>
+          <button class="color-btn" style="background:#7c3aed" data-color="#7c3aed" onclick="setColor(this)"></button>
+          <button class="color-btn" style="background:#ec4899" data-color="#ec4899" onclick="setColor(this)"></button>
+          <button class="color-btn" style="background:#000000" data-color="#000000" onclick="setColor(this)"></button>
+          <button class="color-btn" style="background:#ffffff;border-color:#ccc" data-color="#ffffff" onclick="setColor(this)"></button>
+          <input type="range" class="size-slider" id="brushSize" min="2" max="40" value="8" title="Brush Size">
+          <button class="draw-tool-btn" onclick="clearCanvas()">🗑️ Clear</button>
+          <button class="draw-tool-btn" onclick="downloadDrawing()">💾 Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="confetti-container" id="confettiBox"></div>
+
+<script>
+// ──────────────────────────
+// GLOBAL STATE
+// ──────────────────────────
+let totalStars = 0, streak = 0;
+
+function addStar(n=1) {
+  totalStars += n;
+  streak++;
+  document.getElementById('totalStars').textContent = totalStars;
+  document.getElementById('streak').textContent = streak;
+  const levels = ['Beginner','Explorer','Thinker','Star','Champion'];
+  document.getElementById('levelLabel').textContent = levels[Math.min(Math.floor(totalStars/5), levels.length-1)];
+  if (streak % 3 === 0) launchConfetti();
+}
+
+function resetStreak() { streak = 0; document.getElementById('streak').textContent = 0; }
+
+// ──────────────────────────
+// TABS
+// ──────────────────────────
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+// ──────────────────────────
+// COUNTING GAME
+// ──────────────────────────
+const EMOJIS = ['🍎','🍊','🍋','🍇','🍓','🌟','🐶','🐱','🦄','🐸','🌈','🎈'];
+let correctCount = 0;
+
+function newCountQ() {
+  const emoji = EMOJIS[Math.floor(Math.random() * EMOJIS.length)];
+  correctCount = Math.floor(Math.random() * 9) + 1;
+  const grid = document.getElementById('emojiGrid');
+  grid.innerHTML = Array(correctCount).fill(emoji).map(e =>
+    `<span style="display:inline-block;animation:pop 0.3s ${Math.random()*0.3}s both">${e}</span>`
+  ).join(' ');
+
+  document.getElementById('countQ').textContent = `How many ${emoji} do you see?`;
+  document.getElementById('countFeedback').textContent = '';
+
+  // Generate 4 options including correct
+  let opts = new Set([correctCount]);
+  while (opts.size < 4) opts.add(Math.max(1, correctCount + Math.floor(Math.random()*5)-2));
+  const optsArr = [...opts].sort(() => Math.random()-0.5);
+
+  const container = document.getElementById('countOpts');
+  container.innerHTML = '';
+  optsArr.forEach(n => {
+    const b = document.createElement('button');
+    b.className = 'opt-btn';
+    b.textContent = n;
+    b.onclick = () => checkCount(b, n);
+    container.appendChild(b);
+  });
+
+  document.getElementById('countStars').textContent = '';
+}
+
+function checkCount(btn, val) {
+  document.querySelectorAll('.opt-btn').forEach(b => b.onclick = null);
+  const fb = document.getElementById('countFeedback');
+  if (val === correctCount) {
+    btn.classList.add('correct');
+    fb.textContent = ['🎉 Correct! Amazing!','⭐ YES! You rock!','🌟 Perfect!','🏆 Super Smart!'][Math.floor(Math.random()*4)];
+    fb.style.color = '#10b981';
+    document.getElementById('countStars').textContent = '⭐';
+    addStar();
+  } else {
+    btn.classList.add('wrong');
+    fb.textContent = `Not quite! The answer is ${correctCount} 🤔`;
+    fb.style.color = '#ef4444';
+    resetStreak();
+  }
+}
+
+// ──────────────────────────
+// SHAPES
+// ──────────────────────────
+const shapes = [
+  { name:'Circle',    fun:'Wheels are circles!',   color:'#3b82f6', svg:`<circle cx="60" cy="60" r="50" fill="#3b82f6" opacity="0.85"/>` },
+  { name:'Square',    fun:'Boxes are squares!',     color:'#10b981', svg:`<rect x="10" y="10" width="100" height="100" rx="6" fill="#10b981" opacity="0.85"/>` },
+  { name:'Triangle',  fun:'Pizza slices! 🍕',       color:'#f97316', svg:`<polygon points="60,10 110,110 10,110" fill="#f97316" opacity="0.85"/>` },
+  { name:'Rectangle', fun:'Doors are rectangles!',  color:'#ec4899', svg:`<rect x="5" y="20" width="110" height="80" rx="6" fill="#ec4899" opacity="0.85"/>` },
+  { name:'Star',      fun:'You\'re a star! ⭐',     color:'#fbbf24', svg:`<polygon points="60,5 72,45 115,45 81,70 92,110 60,85 28,110 39,70 5,45 48,45" fill="#fbbf24" opacity="0.9"/>` },
+  { name:'Heart',     fun:'Love ❤️ is a heart!',   color:'#ef4444', svg:`<path d="M60,100 C10,70 10,20 60,40 C110,20 110,70 60,100Z" fill="#ef4444" opacity="0.85"/>` },
+  { name:'Diamond',   fun:'Gems are diamonds! 💎', color:'#7c3aed', svg:`<polygon points="60,5 110,60 60,115 10,60" fill="#7c3aed" opacity="0.85"/>` },
+  { name:'Oval',      fun:'Eggs are ovals! 🥚',    color:'#06b6d4', svg:`<ellipse cx="60" cy="60" rx="55" ry="40" fill="#06b6d4" opacity="0.85"/>` },
+];
+
+function buildShapes() {
+  const grid = document.getElementById('shapesGrid');
+  grid.innerHTML = '';
+  shapes.forEach(s => {
+    const card = document.createElement('div');
+    card.className = 'shape-card';
+    card.innerHTML = `
+      <svg class="shape-svg" width="120" height="120" viewBox="0 0 120 120">${s.svg}</svg>
+      <div class="shape-name">${s.name}</div>
+      <div class="shape-fun">${s.fun}</div>
+    `;
+    card.onclick = () => {
+      card.classList.add('popped');
+      document.getElementById('shapeFeedback').textContent = `🎉 That's a ${s.name}! ${s.fun}`;
+      setTimeout(() => card.classList.remove('popped'), 600);
+      addStar();
+    };
+    grid.appendChild(card);
+  });
+}
+
+// ──────────────────────────
+// MATH QUIZ
+// ──────────────────────────
+let mathAns = 0;
+
+function newMathQ() {
+  const ops = ['+', '-'];
+  const op = ops[Math.floor(Math.random() * ops.length)];
+  let a = Math.floor(Math.random() * 10) + 1;
+  let b = Math.floor(Math.random() * 10) + 1;
+  if (op === '-' && b > a) [a, b] = [b, a];
+  mathAns = op === '+' ? a + b : a - b;
+
+  const sym = op === '+' ? '+' : '−';
+  document.getElementById('quizProblem').textContent = `${a} ${sym} ${b} = ?`;
+  document.getElementById('quizFeedback').textContent = '';
+  document.getElementById('quizStars').textContent = '';
+
+  let opts = new Set([mathAns]);
+  while (opts.size < 4) opts.add(Math.max(0, mathAns + Math.floor(Math.random()*7)-3));
+  const arr = [...opts].sort(() => Math.random()-0.5);
+
+  const container = document.getElementById('quizOpts');
+  container.innerHTML = '';
+  arr.forEach(n => {
+    const b = document.createElement('button');
+    b.className = 'quiz-opt';
+    b.textContent = n;
+    b.onclick = () => checkMath(b, n);
+    container.appendChild(b);
+  });
+}
+
+function checkMath(btn, val) {
+  document.querySelectorAll('.quiz-opt').forEach(b => b.onclick = null);
+  const fb = document.getElementById('quizFeedback');
+  if (val === mathAns) {
+    btn.classList.add('correct');
+    fb.textContent = '🌟 Correct! You\'re a Math Star!';
+    fb.style.color = '#10b981';
+    document.getElementById('quizStars').textContent = '⭐⭐';
+    addStar(2);
+  } else {
+    btn.classList.add('wrong');
+    document.querySelectorAll('.quiz-opt').forEach(b => { if (+b.textContent===mathAns) b.classList.add('correct'); });
+    fb.textContent = `The answer is ${mathAns}! Keep trying! 💪`;
+    fb.style.color = '#ef4444';
+    resetStreak();
+  }
+}
+
+// ──────────────────────────
+// CODING DEMOS
+// ──────────────────────────
+function runCode1() {
+  document.getElementById('out1').textContent = '👋 Hello, Aanya!';
+  addStar();
+  alert("Hello, Aanya! 👋");
+}
+function runCode2() {
+  document.getElementById('out2').textContent = '🍊 Total fruit: 8';
+  addStar();
+  let apples=5,oranges=3; alert("Total fruit: "+(apples+oranges)+" 🍊");
+}
+function runCode3() {
+  document.getElementById('out3').textContent = '⭐ Counted 1 to 5!';
+  addStar();
+  for(let i=1;i<=5;i++) alert("⭐ Star number: "+i);
+}
+function runCode4() {
+  document.getElementById('out4').textContent = '🏆 Score is 10 — High Score!';
+  addStar();
+  let score=10; if(score>5) alert("🏆 Great job! High score!"); else alert("Keep trying!");
+}
+
+// ──────────────────────────
+// DRAWING PAD
+// ──────────────────────────
+const canvas = document.getElementById('drawCanvas');
+const ctx = canvas.getContext('2d');
+let drawing = false, brushColor = '#ef4444';
+
+ctx.fillStyle = '#ffffff';
+ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+function getPos(e) {
+  const r = canvas.getBoundingClientRect();
+  const src = e.touches ? e.touches[0] : e;
+  return { x: (src.clientX - r.left) * (canvas.width / r.width),
+           y: (src.clientY - r.top)  * (canvas.height / r.height) };
+}
+
+canvas.addEventListener('mousedown',  e => { drawing=true; ctx.beginPath(); const p=getPos(e); ctx.moveTo(p.x,p.y); });
+canvas.addEventListener('mousemove',  e => { if(!drawing)return; const p=getPos(e); ctx.lineTo(p.x,p.y); ctx.strokeStyle=brushColor; ctx.lineWidth=+document.getElementById('brushSize').value; ctx.lineCap='round'; ctx.lineJoin='round'; ctx.stroke(); });
+canvas.addEventListener('mouseup',    () => drawing=false);
+canvas.addEventListener('mouseleave', () => drawing=false);
+canvas.addEventListener('touchstart', e => { e.preventDefault(); drawing=true; ctx.beginPath(); const p=getPos(e); ctx.moveTo(p.x,p.y); }, {passive:false});
+canvas.addEventListener('touchmove',  e => { e.preventDefault(); if(!drawing)return; const p=getPos(e); ctx.lineTo(p.x,p.y); ctx.strokeStyle=brushColor; ctx.lineWidth=+document.getElementById('brushSize').value; ctx.lineCap='round'; ctx.lineJoin='round'; ctx.stroke(); }, {passive:false});
+canvas.addEventListener('touchend',   () => drawing=false);
+
+function setColor(btn) {
+  brushColor = btn.dataset.color;
+  document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function clearCanvas() {
+  ctx.fillStyle='#ffffff'; ctx.fillRect(0,0,canvas.width,canvas.height);
+}
+
+function downloadDrawing() {
+  const a = document.createElement('a');
+  a.download = 'my-drawing.png';
+  a.href = canvas.toDataURL();
+  a.click();
+}
+
+// ──────────────────────────
+// CONFETTI
+// ──────────────────────────
+function launchConfetti() {
+  const box = document.getElementById('confettiBox');
+  const colors = ['#fbbf24','#ec4899','#7c3aed','#10b981','#3b82f6','#f97316'];
+  for (let i = 0; i < 60; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.left = Math.random()*100+'vw';
+    el.style.top = '-20px';
+    el.style.background = colors[Math.floor(Math.random()*colors.length)];
+    el.style.animationDelay = Math.random()*0.8+'s';
+    el.style.width = el.style.height = (6+Math.random()*10)+'px';
+    el.style.borderRadius = Math.random()>0.5?'50%':'2px';
+    box.appendChild(el);
+    setTimeout(()=>el.remove(), 2200);
+  }
+}
+
+// ──────────────────────────
+// INIT
+// ──────────────────────────
+newCountQ();
+buildShapes();
+newMathQ();
+</script>
+</body>
+</html>

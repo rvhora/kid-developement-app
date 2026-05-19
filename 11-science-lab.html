@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🔬 Science Lab!</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Boogaloo&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e1117;
+    --surface: #161b25;
+    --card: #1c2333;
+    --border: rgba(255,255,255,0.08);
+    --cyan: #00d4ff;
+    --green: #00f5a0;
+    --yellow: #ffd60a;
+    --orange: #ff6b2b;
+    --pink: #ff3d9a;
+    --purple: #a855f7;
+    --text: #e8eaf0;
+    --muted: rgba(232,234,240,0.5);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Space Grotesk', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* HERO */
+  .hero {
+    background: linear-gradient(135deg, #0e1117 0%, #161b25 50%, #0a1628 100%);
+    padding: 40px 16px 32px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border);
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 20% 50%, rgba(0,212,255,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 60% at 80% 50%, rgba(0,245,160,0.06) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .hero-title {
+    font-family: 'Boogaloo', cursive;
+    font-size: clamp(2.5rem, 8vw, 4rem);
+    color: var(--cyan);
+    text-shadow: 0 0 30px rgba(0,212,255,0.4), 0 0 60px rgba(0,212,255,0.15);
+    position: relative;
+    z-index: 1;
+    letter-spacing: 1px;
+  }
+  .hero-sub {
+    color: var(--muted);
+    font-size: 1rem;
+    margin-top: 6px;
+    position: relative;
+    z-index: 1;
+  }
+  .floating-icons {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    margin: 16px 0;
+    font-size: 2rem;
+    position: relative;
+    z-index: 1;
+  }
+  .floating-icons span { animation: floatY 2s ease-in-out infinite; }
+  .floating-icons span:nth-child(2) { animation-delay: 0.3s; }
+  .floating-icons span:nth-child(3) { animation-delay: 0.6s; }
+  .floating-icons span:nth-child(4) { animation-delay: 0.9s; }
+  .floating-icons span:nth-child(5) { animation-delay: 1.2s; }
+  @keyframes floatY { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+
+  /* FILTERS */
+  .filters {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+    padding: 20px 16px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .filter-btn {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 8px 18px;
+    border-radius: 50px;
+    border: 1.5px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .filter-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+  .filter-btn.active { background: var(--cyan); border-color: var(--cyan); color: #0e1117; font-weight: 700; }
+
+  /* GRID */
+  .experiments-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+    padding: 24px 16px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .exp-card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .exp-card:hover { transform: translateY(-4px); border-color: rgba(0,212,255,0.3); box-shadow: 0 12px 40px rgba(0,0,0,0.4), 0 0 0 1px rgba(0,212,255,0.1); }
+
+  .exp-top {
+    padding: 22px 20px 14px;
+    position: relative;
+  }
+  .exp-emoji { font-size: 3rem; display: block; margin-bottom: 10px; }
+  .exp-title { font-family: 'Boogaloo', cursive; font-size: 1.4rem; color: var(--text); margin-bottom: 4px; }
+  .exp-sub   { font-size: 0.85rem; color: var(--muted); line-height: 1.5; }
+
+  .exp-tags {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    padding: 0 20px 16px;
+  }
+  .tag {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 50px;
+    letter-spacing: 0.5px;
+  }
+  .tag.diff-easy   { background: rgba(0,245,160,0.15); color: var(--green);  border: 1px solid rgba(0,245,160,0.3); }
+  .tag.diff-medium { background: rgba(255,214,10,0.15); color: var(--yellow); border: 1px solid rgba(255,214,10,0.3); }
+  .tag.diff-hard   { background: rgba(255,107,43,0.15); color: var(--orange); border: 1px solid rgba(255,107,43,0.3); }
+  .tag.cat   { background: rgba(0,212,255,0.1); color: var(--cyan); border: 1px solid rgba(0,212,255,0.2); }
+  .tag.time  { background: rgba(168,85,247,0.1); color: var(--purple); border: 1px solid rgba(168,85,247,0.2); }
+
+  .exp-footer {
+    padding: 10px 20px 16px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .learn-badge {
+    font-size: 0.75rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .view-btn {
+    margin-left: auto;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    padding: 8px 18px;
+    border: none;
+    border-radius: 50px;
+    background: var(--cyan);
+    color: #0e1117;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .view-btn:hover { background: var(--green); transform: scale(1.05); }
+
+  .accent-bar {
+    height: 3px;
+    width: 100%;
+  }
+
+  /* DETAIL MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 100;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 16px;
+    overflow-y: auto;
+    backdrop-filter: blur(4px);
+    display: none;
+  }
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--card);
+    border: 1.5px solid rgba(0,212,255,0.25);
+    border-radius: 24px;
+    max-width: 600px;
+    width: 100%;
+    margin: auto;
+    overflow: hidden;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.6), 0 0 60px rgba(0,212,255,0.05);
+  }
+
+  .modal-header {
+    padding: 28px 24px 16px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+  .modal-close {
+    position: absolute;
+    top: 16px; right: 16px;
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.08);
+    border: none;
+    color: var(--muted);
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: all 0.18s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-close:hover { background: rgba(255,255,255,0.15); color: var(--text); }
+
+  .modal-emoji { font-size: 3.5rem; display: block; margin-bottom: 10px; }
+  .modal-title { font-family: 'Boogaloo', cursive; font-size: 2rem; color: var(--cyan); margin-bottom: 4px; }
+  .modal-tagline { color: var(--muted); font-size: 0.9rem; }
+
+  .modal-body { padding: 24px; }
+
+  .science-why {
+    background: rgba(0,212,255,0.06);
+    border: 1px solid rgba(0,212,255,0.15);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 20px;
+  }
+  .science-why-title { font-size: 0.8rem; font-weight: 700; color: var(--cyan); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; }
+  .science-why-text  { font-size: 0.95rem; color: var(--text); line-height: 1.6; }
+
+  .section-head {
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+    margin-top: 20px;
+  }
+
+  .materials-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .material-chip {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 0.875rem;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .steps-list { display: flex; flex-direction: column; gap: 10px; }
+  .step-item {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 12px 14px;
+    background: rgba(255,255,255,0.03);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+  .step-item:hover { background: rgba(0,212,255,0.05); border-color: rgba(0,212,255,0.2); }
+  .step-item.done { background: rgba(0,245,160,0.05); border-color: rgba(0,245,160,0.2); }
+  .step-num {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--cyan);
+    color: #0e1117;
+    font-size: 0.8rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+  .step-item.done .step-num { background: var(--green); }
+  .step-text { font-size: 0.9rem; color: var(--text); line-height: 1.5; padding-top: 2px; }
+
+  .discussion-qs {
+    background: rgba(168,85,247,0.06);
+    border: 1px solid rgba(168,85,247,0.2);
+    border-radius: 16px;
+    padding: 16px;
+    margin-top: 16px;
+  }
+  .dq-title { font-size: 0.8rem; font-weight: 700; color: var(--purple); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 10px; }
+  .dq-item {
+    font-size: 0.9rem;
+    color: var(--text);
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(168,85,247,0.1);
+    line-height: 1.5;
+  }
+  .dq-item:last-child { border-bottom: none; }
+
+  .safety-note {
+    background: rgba(255,107,43,0.07);
+    border: 1px solid rgba(255,107,43,0.2);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-top: 16px;
+    font-size: 0.85rem;
+    color: var(--orange);
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="floating-icons">
+    <span>🧪</span><span>🔬</span><span>⚗️</span><span>🧲</span><span>💡</span>
+  </div>
+  <div class="hero-title">🔬 Science Lab!</div>
+  <div class="hero-sub">Easy home experiments — no special equipment needed!</div>
+</div>
+
+<div class="filters">
+  <button class="filter-btn active" data-cat="all">🧪 All</button>
+  <button class="filter-btn" data-cat="chemistry">⚗️ Chemistry</button>
+  <button class="filter-btn" data-cat="physics">🌊 Physics</button>
+  <button class="filter-btn" data-cat="biology">🌱 Biology</button>
+  <button class="filter-btn" data-cat="senses">👃 Senses</button>
+</div>
+
+<div class="experiments-grid" id="grid"></div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="modal"></div>
+</div>
+
+<script>
+const EXPERIMENTS = [
+  {
+    emoji: '🌋',
+    title: 'Volcano Eruption!',
+    tagline: 'Make a fizzing, foaming explosion!',
+    cat: 'chemistry',
+    diff: 'easy',
+    time: '10 mins',
+    color: '#ff6b2b',
+    why: 'When vinegar (an acid) mixes with baking soda (a base), they react to make carbon dioxide gas — those are the bubbles! This is called a chemical reaction.',
+    materials: ['🥤 A cup or bowl','🧂 3 spoons baking soda','🍾 ½ cup vinegar','🎨 Red food dye (optional)','🧴 Dish soap (optional)'],
+    steps: [
+      'Put 3 big spoons of baking soda into your cup.',
+      'Add a squirt of dish soap for extra foam.',
+      'Add red food dye to make it look like lava!',
+      'Now slowly pour in the vinegar and WATCH! 🌋',
+      'Try adding more vinegar to keep it going!',
+    ],
+    questions: ['Why do you think it bubbles?','What would happen with more baking soda?','Is this like a real volcano?'],
+    safety: '👀 Adult supervision recommended. Do this over a tray — it gets messy!',
+  },
+  {
+    emoji: '🌈',
+    title: 'Rainbow in a Glass',
+    tagline: 'Make liquids stack on top of each other!',
+    cat: 'physics',
+    diff: 'medium',
+    time: '15 mins',
+    color: '#00d4ff',
+    why: 'Different liquids have different densities — how heavy they are for their size. Honey is densest (heaviest), water is in the middle, and oil floats on top!',
+    materials: ['🍯 Honey','🫧 Dish soap','💧 Water (with food dye)','🛢️ Vegetable oil','🥤 A tall clear glass','🎨 Food coloring'],
+    steps: [
+      'Slowly pour honey into the bottom of the glass.',
+      'Gently pour dish soap on top — pour over a spoon!',
+      'Mix water with blue food dye, then slowly pour it in.',
+      'Finally, pour vegetable oil on top.',
+      'Watch the layers! Try dropping a small object in each layer.',
+    ],
+    questions: ['Why do they not mix?','Which liquid is heaviest?','What happens if you stir it?'],
+    safety: '✅ Very safe! Just pour slowly so layers stay separate.',
+  },
+  {
+    emoji: '🌱',
+    title: 'Seed in a Bag',
+    tagline: 'Watch a seed sprout through plastic!',
+    cat: 'biology',
+    diff: 'easy',
+    time: '5 mins + 1 week',
+    color: '#00f5a0',
+    why: 'Seeds need water, warmth, and light to germinate (sprout). The clear bag lets you watch roots grow underground — something you normally never see!',
+    materials: ['🫘 Bean seeds (any beans work!)','🤐 A zip-lock bag','🌊 A little water','🧻 Wet paper towel','🪟 Sunny window'],
+    steps: [
+      'Wet a paper towel so it is damp but not dripping.',
+      'Put the wet paper towel inside the zip-lock bag.',
+      'Place 2-3 bean seeds on the paper towel.',
+      'Seal the bag and tape it to a sunny window.',
+      'Check every day — draw what you see in a notebook! 📔',
+      'Watch the roots and stem appear over 5-7 days.',
+    ],
+    questions: ['Which part grew first — root or stem?','Why does it need sunlight?','What do you think the seed eats to grow?'],
+    safety: '✅ Completely safe! Perfect starter experiment.',
+  },
+  {
+    emoji: '🧲',
+    title: 'Dancing Raisins',
+    tagline: 'Make raisins swim up and down by themselves!',
+    cat: 'physics',
+    diff: 'easy',
+    time: '5 mins',
+    color: '#a855f7',
+    why: 'Carbonated water has tiny bubbles of CO2 gas. They stick to the rough raisin skin. When enough bubbles attach, they lift the raisin up like tiny balloons! At the top, bubbles pop and the raisin sinks again.',
+    materials: ['🥤 Carbonated water (sparkling water / soda)','🍇 A handful of raisins','🫙 A clear glass'],
+    steps: [
+      'Pour carbonated water into a clear glass.',
+      'Drop in 5-6 raisins.',
+      'Watch what happens! ✨',
+      'Look closely — can you see the bubbles on the raisins?',
+      'Time how long each raisin takes to rise.',
+    ],
+    questions: ['Why do the raisins go up and come back down?','Would smooth grapes do the same thing?','What happens when the bubbles run out?'],
+    safety: '✅ Completely safe. And you can eat the raisins after! 😄',
+  },
+  {
+    emoji: '🎨',
+    title: 'Milk Fireworks!',
+    tagline: 'Make colors explode in milk with one touch!',
+    cat: 'chemistry',
+    diff: 'easy',
+    time: '5 mins',
+    color: '#ff3d9a',
+    why: 'Milk has fat molecules in it. Dish soap breaks up fat. When the soap hits the milk, it rushes out in all directions breaking fat apart — and it drags the food dye with it!',
+    materials: ['🥛 Whole milk (full-fat works best)','🎨 Food coloring (multiple colors!)','🧴 Dish soap','🍽️ A shallow plate or dish','🔮 A cotton swab'],
+    steps: [
+      'Pour enough milk to cover the bottom of your plate.',
+      'Add drops of different food colors around the plate.',
+      'Dip a cotton swab into dish soap.',
+      'Touch the soapy swab gently to the CENTER of the milk.',
+      'Do NOT stir — just watch the explosion! 💥',
+      'Try touching different spots for more fireworks!',
+    ],
+    questions: ['What made the colors move?','Why did they move AWAY from the soap?','Does it still work after a few touches?'],
+    safety: '✅ Very safe! Use a tray to keep the table clean.',
+  },
+  {
+    emoji: '💡',
+    title: 'Static Electricity!',
+    tagline: 'Move things without touching them — like magic!',
+    cat: 'physics',
+    diff: 'easy',
+    time: '5 mins',
+    color: '#ffd60a',
+    why: 'When you rub a balloon on hair, tiny particles called electrons move from your hair to the balloon. Now the balloon has extra electrons (negative charge) which attract things with fewer electrons (positive charge)!',
+    materials: ['🎈 A balloon','✂️ Tiny bits of paper (ripped up)','💆 Your hair!','💧 A thin stream of water from a tap'],
+    steps: [
+      'Rip paper into tiny pieces and put on a table.',
+      'Blow up a balloon and tie it.',
+      'Rub the balloon on your hair for 20 seconds — fast!',
+      'Hold the balloon close to the paper bits — don\'t touch!',
+      'Watch them jump up! 🌟',
+      'Try it near a thin stream of water from the tap!',
+    ],
+    questions: ['Why does the paper jump without touching?','Why does your hair stand up?','Does it work better on dry or wet hair?'],
+    safety: '✅ Completely safe and very fun!',
+  },
+  {
+    emoji: '🌊',
+    title: 'Ocean in a Bottle',
+    tagline: 'Make your own mini ocean that never mixes!',
+    cat: 'physics',
+    diff: 'easy',
+    time: '10 mins',
+    color: '#00d4ff',
+    why: 'Oil and water never mix because their molecules are different types. Water molecules are polar (they have + and − ends) and they stick to each other. Oil molecules are nonpolar so water pushes them away!',
+    materials: ['🍶 An empty plastic bottle with lid','🛢️ Baby oil or vegetable oil','💧 Water','🎨 Blue food dye','🧴 Super glue (for the lid)'],
+    steps: [
+      'Fill the bottle halfway with water.',
+      'Add a few drops of blue food dye to the water.',
+      'Fill the rest of the bottle with oil.',
+      'Super-glue the lid shut so it never leaks!',
+      'Now tip the bottle back and forth and watch the waves! 🌊',
+    ],
+    questions: ['Why do the oil and water not mix?','Which is heavier — oil or water?','How is this like a real ocean?'],
+    safety: '⚠️ Adult needed to seal the lid with super glue.',
+  },
+  {
+    emoji: '👃',
+    title: 'Smell Detective!',
+    tagline: 'Can you identify things just by smell?',
+    cat: 'senses',
+    diff: 'easy',
+    time: '10 mins',
+    color: '#00f5a0',
+    why: 'Your nose can detect over 1 trillion different smells! Smell is linked to memory more than any other sense. The smell signal goes straight to the memory part of your brain.',
+    materials: ['🫙 5-8 small cups or film canisters','🙈 A blindfold','🧅 Onion','☕ Coffee','🍋 Lemon','🌹 Flower','🍫 Chocolate','🧄 Garlic','📝 Paper + pencil to record'],
+    steps: [
+      'Put a different smelly item in each cup.',
+      'Cover each cup with cloth or paper so you can\'t see.',
+      'Make holes in the cover so smell gets through.',
+      'Blindfold the player!',
+      'Hold each cup under their nose and let them guess.',
+      'Record right and wrong answers. Who is best at smelling?',
+    ],
+    questions: ['Which smell was easiest to guess?','Why do you think smell is connected to memory?','Do you smell things differently with eyes closed?'],
+    safety: '✅ Completely safe! A great game for the whole family.',
+  },
+  {
+    emoji: '🌡️',
+    title: 'Hot vs Cold Colors',
+    tagline: 'Does hot water mix faster than cold water?',
+    cat: 'physics',
+    diff: 'medium',
+    time: '10 mins',
+    color: '#ff6b2b',
+    why: 'Hot water molecules move FASTER than cold water molecules. So hot water mixes food dye much faster! This is called diffusion — molecules spreading out until everything is even.',
+    materials: ['🥛 2 identical clear glasses','🌡️ Hot water (from tap, not boiling)','🧊 Very cold water (add ice)','🎨 Same food coloring for each','⏱️ Timer or clock'],
+    steps: [
+      'Fill one glass with hot tap water, one with ice cold water.',
+      'Put them side by side on the table.',
+      'Drop the SAME amount of food dye in each at the SAME time!',
+      'Watch both glasses at the same time.',
+      'Which mixes faster? Time it with a clock!',
+      'Write down what you observe.',
+    ],
+    questions: ['Which glass mixed faster?','Why do you think hot water mixes faster?','What does this tell us about molecules?'],
+    safety: '⚠️ Be careful with hot water — warm tap water is fine, not boiling!',
+  },
+];
+
+let activeFilter = 'all';
+
+function renderGrid(filter) {
+  const grid = document.getElementById('grid');
+  const filtered = filter === 'all' ? EXPERIMENTS : EXPERIMENTS.filter(e => e.cat === filter);
+  grid.innerHTML = '';
+  filtered.forEach((exp, i) => {
+    const card = document.createElement('div');
+    card.className = 'exp-card';
+    card.style.animationDelay = (i * 0.05) + 's';
+    card.innerHTML = `
+      <div class="accent-bar" style="background:linear-gradient(90deg,${exp.color},transparent)"></div>
+      <div class="exp-top">
+        <span class="exp-emoji">${exp.emoji}</span>
+        <div class="exp-title">${exp.title}</div>
+        <div class="exp-sub">${exp.tagline}</div>
+      </div>
+      <div class="exp-tags">
+        <span class="tag diff-${exp.diff}">${exp.diff === 'easy' ? '🟢 Easy' : exp.diff === 'medium' ? '🟡 Medium' : '🔴 Hard'}</span>
+        <span class="tag cat">⚗️ ${exp.cat}</span>
+        <span class="tag time">⏱️ ${exp.time}</span>
+      </div>
+      <div class="exp-footer">
+        <span class="learn-badge">🔬 ${exp.materials.length} items needed</span>
+        <button class="view-btn" onclick="openModal(${EXPERIMENTS.indexOf(exp)})">Let's Try! →</button>
+      </div>
+    `;
+    card.onclick = () => openModal(EXPERIMENTS.indexOf(exp));
+    grid.appendChild(card);
+  });
+}
+
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeFilter = btn.dataset.cat;
+    renderGrid(activeFilter);
+  });
+});
+
+function openModal(idx) {
+  const exp = EXPERIMENTS[idx];
+  const modal = document.getElementById('modal');
+  modal.innerHTML = `
+    <div class="modal-header">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <span class="modal-emoji">${exp.emoji}</span>
+      <div class="modal-title">${exp.title}</div>
+      <div class="modal-tagline">${exp.tagline}</div>
+    </div>
+    <div class="modal-body">
+      <div class="science-why">
+        <div class="science-why-title">🧠 The Science Behind It</div>
+        <div class="science-why-text">${exp.why}</div>
+      </div>
+
+      <div class="section-head">🛒 What You Need</div>
+      <div class="materials-list">
+        ${exp.materials.map(m => `<div class="material-chip">${m}</div>`).join('')}
+      </div>
+
+      <div class="section-head">👣 Steps (tap each to check off!)</div>
+      <div class="steps-list" id="stepsList">
+        ${exp.steps.map((s, i) => `
+          <div class="step-item" onclick="toggleStep(this)">
+            <div class="step-num">${i+1}</div>
+            <div class="step-text">${s}</div>
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="discussion-qs">
+        <div class="dq-title">🗣️ Talk About It! (Ask your child)</div>
+        ${exp.questions.map(q => `<div class="dq-item">💬 ${q}</div>`).join('')}
+      </div>
+
+      ${exp.safety ? `<div class="safety-note">⚠️ <span>${exp.safety}</span></div>` : ''}
+    </div>
+  `;
+  document.getElementById('modalOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function toggleStep(el) {
+  el.classList.toggle('done');
+}
+
+function closeModal(e) {
+  if (!e || e.target === document.getElementById('modalOverlay') || e.target.classList.contains('modal-close')) {
+    document.getElementById('modalOverlay').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+}
+
+renderGrid('all');
+</script>
+</body>
+</html>

@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>😊 Emotions Explorer!</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fef9f0;--card:#fff;--ink:#2d1b69;--muted:#8b7aa8;--shadow:0 8px 32px rgba(45,27,105,0.10);}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Poppins',sans-serif;background:var(--bg);min-height:100vh;padding-bottom:60px;}
+
+header{
+  background:linear-gradient(135deg,#667eea 0%,#f093fb 50%,#f5576c 100%);
+  padding:26px 16px 22px;text-align:center;
+  clip-path:polygon(0 0,100% 0,100% 85%,50% 100%,0 85%);
+  margin-bottom:12px;
+}
+h1{font-family:'Fredoka One',cursive;font-size:clamp(2.2rem,7vw,3.2rem);color:#fff;text-shadow:3px 3px 0 rgba(0,0,0,.15);}
+.sub{color:rgba(255,255,255,.85);font-size:.95rem;font-weight:600;margin-top:4px;}
+
+/* TABS */
+.tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:10px 12px 14px;}
+.tab{font-family:'Fredoka One',cursive;font-size:.88rem;padding:9px 18px;border-radius:50px;border:2px solid #e8e0f5;background:white;color:var(--muted);cursor:pointer;transition:all .2s;box-shadow:0 2px 8px rgba(0,0,0,.07);}
+.tab.active{color:white;border-color:transparent;box-shadow:0 4px 14px rgba(0,0,0,.2);}
+
+.main{max-width:640px;margin:0 auto;padding:0 14px;}
+.panel{display:none;}
+.panel.active{display:block;}
+
+/* EMOTION CARDS GRID */
+.emotion-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px;margin-bottom:20px;}
+.em-card{
+  border-radius:24px;padding:20px 12px 16px;text-align:center;cursor:pointer;
+  box-shadow:var(--shadow);transition:all .22s;border:3px solid transparent;
+  position:relative;overflow:hidden;
+}
+.em-card:hover{transform:translateY(-5px) scale(1.03);box-shadow:0 14px 36px rgba(0,0,0,.14);}
+.em-card.selected{border-width:3px;transform:translateY(-5px) scale(1.04);}
+.em-face{font-size:3.5rem;display:block;margin-bottom:8px;animation:wobble 2s ease-in-out infinite;}
+@keyframes wobble{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+.em-name{font-family:'Fredoka One',cursive;font-size:1.1rem;}
+.em-adj{font-size:.75rem;font-weight:600;opacity:.75;margin-top:2px;}
+
+/* DETAIL PANEL */
+.detail-card{background:var(--card);border-radius:28px;padding:28px 22px;box-shadow:var(--shadow);text-align:center;margin-bottom:18px;border:3px solid transparent;}
+.detail-face{font-size:6rem;display:block;margin-bottom:10px;animation:bounce 1.5s ease-in-out infinite;}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.detail-name{font-family:'Fredoka One',cursive;font-size:2.2rem;margin-bottom:6px;}
+.detail-desc{font-size:.95rem;font-weight:600;color:#555;line-height:1.7;margin-bottom:18px;}
+.feel-bar{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;margin-bottom:10px;font-size:.88rem;font-weight:700;}
+.feel-icon{font-size:1.3rem;}
+.body-map{background:#f9f5ff;border-radius:20px;padding:16px;margin-bottom:14px;}
+.body-map-title{font-family:'Fredoka One',cursive;font-size:1rem;color:var(--ink);margin-bottom:8px;}
+.body-parts{display:flex;flex-wrap:wrap;gap:8px;}
+.bp{background:white;border-radius:50px;padding:5px 13px;font-size:.8rem;font-weight:700;color:var(--ink);border:2px solid #e8e0f5;box-shadow:0 2px 6px rgba(0,0,0,.06);}
+.tips-box{text-align:left;}
+.tips-title{font-family:'Fredoka One',cursive;font-size:1rem;color:var(--ink);margin-bottom:8px;}
+.tip-item{display:flex;gap:8px;font-size:.88rem;font-weight:600;color:#555;padding:5px 0;line-height:1.5;}
+
+/* SCENARIO QUIZ */
+.scenario-card{background:var(--card);border-radius:28px;padding:28px 22px;box-shadow:var(--shadow);margin-bottom:16px;border:3px solid #f0ebff;}
+.scenario-emoji{font-size:4rem;display:block;text-align:center;margin-bottom:10px;}
+.scenario-story{font-size:1.05rem;font-weight:700;color:var(--ink);text-align:center;margin-bottom:20px;line-height:1.6;}
+.scenario-q{font-family:'Fredoka One',cursive;font-size:1.2rem;color:var(--muted);text-align:center;margin-bottom:14px;}
+.em-options{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px;}
+.em-opt{background:#f9f5ff;border:2.5px solid #e8e0f5;border-radius:16px;padding:12px 6px;text-align:center;cursor:pointer;transition:all .18s;font-family:'Fredoka One',cursive;font-size:.85rem;color:var(--ink);}
+.em-opt:hover{border-color:#667eea;background:#ede9ff;transform:scale(1.05);}
+.em-opt.correct{background:#d4f5eb;border-color:#06d6a0;color:#065f46;}
+.em-opt.wrong{background:#fee2e2;border-color:#ff6b6b;}
+.sc-feedback{font-size:1.1rem;font-weight:700;text-align:center;min-height:32px;margin-top:8px;}
+.score-pill{display:inline-flex;gap:10px;background:white;border-radius:50px;padding:10px 22px;box-shadow:var(--shadow);font-weight:700;font-size:.9rem;color:var(--ink);margin:0 auto 16px;display:flex;justify-content:center;flex-wrap:wrap;gap:14px;}
+.score-pill b{color:#667eea;}
+
+/* ACTIVITY TAB */
+.activity-card{background:var(--card);border-radius:24px;padding:22px 18px;box-shadow:var(--shadow);margin-bottom:16px;border:3px solid #f0ebff;}
+.act-title{font-family:'Fredoka One',cursive;font-size:1.2rem;color:var(--ink);margin-bottom:6px;display:flex;align-items:center;gap:8px;}
+.act-desc{font-size:.9rem;font-weight:600;color:#666;line-height:1.6;margin-bottom:12px;}
+.act-steps{display:flex;flex-direction:column;gap:8px;}
+.act-step{background:#f9f5ff;border-radius:12px;padding:10px 14px;font-size:.88rem;font-weight:700;color:#444;display:flex;gap:10px;align-items:flex-start;cursor:pointer;transition:all .2s;border:2px solid transparent;}
+.act-step:hover{background:#ede9ff;border-color:#667eea;}
+.act-step.done{background:#d4f5eb;border-color:#06d6a0;}
+.act-step-num{width:24px;height:24px;border-radius:50%;background:#667eea;color:white;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:800;flex-shrink:0;}
+.act-step.done .act-step-num{background:#06d6a0;}
+
+.next-btn{font-family:'Fredoka One',cursive;font-size:1.1rem;padding:13px 40px;border:none;border-radius:50px;background:linear-gradient(135deg,#667eea,#f093fb);color:#fff;cursor:pointer;box-shadow:0 4px 18px rgba(102,126,234,.35);transition:all .2s;display:block;margin:14px auto 0;}
+.next-btn:hover{transform:scale(1.06);}
+</style>
+</head>
+<body>
+<header><h1>😊 Emotions Explorer!</h1><div class="sub">Learn about your feelings — they all matter!</div></header>
+
+<div style="display:flex;justify-content:center;flex-wrap:wrap;gap:12px;padding:0 12px 8px;">
+  <div class="score-pill">⭐ Stars <b id="stars">0</b> &nbsp;|&nbsp; 🎯 Quiz Score <b id="qscore">0</b>/10</div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" style="background:linear-gradient(135deg,#667eea,#764ba2)" onclick="setTab('explore',this)">😊 Meet Emotions</button>
+  <button class="tab" onclick="setTab('quiz',this)">🎭 Scenario Quiz</button>
+  <button class="tab" onclick="setTab('activities',this)">🎨 Activities</button>
+</div>
+
+<div class="main">
+  <div class="panel active" id="panel-explore"></div>
+  <div class="panel" id="panel-quiz"></div>
+  <div class="panel" id="panel-activities"></div>
+</div>
+
+<script>
+const EMOTIONS=[
+  {id:'happy',emoji:'😄',name:'Happy',adj:'Joyful & Bright',color:'linear-gradient(135deg,#ffd166,#ff9f43)',border:'#ffd166',
+   desc:'Happiness is that warm, bubbly feeling inside when something wonderful happens! Your heart feels light and you want to smile and jump around.',
+   body:['Heart beats fast','Big smile on face','Lots of energy','Want to hug people'],
+   feels:[{icon:'🌞',text:'Sunny and warm inside'},{icon:'🎈',text:'Light as a balloon'},{icon:'💛',text:'Want to share with others'}],
+   tips:['Draw a happy memory!','Do a silly happy dance!','Tell someone what makes you happy','Help a friend feel happy too!'],
+   causes:'Getting a birthday present, playing with friends, getting a hug, seeing your pet'},
+  {id:'sad',emoji:'😢',name:'Sad',adj:'Unhappy & Blue',color:'linear-gradient(135deg,#74b9ff,#0984e3)',border:'#74b9ff',
+   desc:'Sadness is that heavy feeling when something hurts your heart — like missing someone you love or losing something important. It\'s okay to cry!',
+   body:['Tears in eyes','Slow heavy feeling','Quiet voice','Want to cuddle'],
+   feels:[{icon:'🌧️',text:'Like a rainy cloud inside'},{icon:'💙',text:'Heavy in your chest'},{icon:'🐌',text:'Want to move slowly'}],
+   tips:['Hug a teddy bear or family member','Draw how you feel','Listen to soft music','Tell a grown-up how you feel'],
+   causes:'Missing someone, feeling left out, losing a favourite toy, seeing someone else sad'},
+  {id:'angry',emoji:'😠',name:'Angry',adj:'Mad & Frustrated',color:'linear-gradient(135deg,#ff7675,#d63031)',border:'#ff6b6b',
+   desc:'Anger is that hot, tight feeling when something seems really unfair or when you don\'t get what you want. Everyone feels angry sometimes — that\'s normal!',
+   body:['Face feels hot','Muscles tighten','Breathe fast','Fists might clench'],
+   feels:[{icon:'🔥',text:'Hot and fiery inside'},{icon:'⚡',text:'Full of energy'},{icon:'🌋',text:'Ready to explode'}],
+   tips:['Take 5 deep slow breaths','Count to 10 slowly','Squeeze a pillow hard','Go for a run or jump around'],
+   causes:'Someone takes your toy, feeling ignored, things feel unfair, being told no'},
+  {id:'scared',emoji:'😨',name:'Scared',adj:'Afraid & Nervous',color:'linear-gradient(135deg,#a29bfe,#6c5ce7)',border:'#a29bfe',
+   desc:'Fear is that shaky, tense feeling when something seems dangerous or unknown. Fear actually HELPS us — it warns us to be careful! Brave people feel fear too.',
+   body:['Heart beats very fast','Belly feels wobbly','Might shiver','Want to hide'],
+   feels:[{icon:'🦋',text:'Butterflies in tummy'},{icon:'❄️',text:'Cold and shivery'},{icon:'👀',text:'Eyes go wide open'}],
+   tips:['Hold a grown-up\'s hand','Take slow deep breaths','Talk about what scares you','Remember you are safe'],
+   causes:'Dark rooms, loud noises, new places, scary stories, being alone'},
+  {id:'surprised',emoji:'😲',name:'Surprised',adj:'Shocked & Amazed',color:'linear-gradient(135deg,#fd79a8,#e84393)',border:'#fd79a8',
+   desc:'Surprise is that sudden WOW feeling when something totally unexpected happens! It can be a happy surprise or a not-so-fun one. Your brain says "Wait, WHAT?!"',
+   body:['Eyes go wide','Mouth drops open','Gasp out loud','Heart skips a beat'],
+   feels:[{icon:'💥',text:'Like a little explosion'},{icon:'❓',text:'Confused for a second'},{icon:'🎉',text:'Can be exciting!'}],
+   tips:['Take a breath first','Ask "what happened?"','Give yourself a moment','Share your surprise with a friend'],
+   causes:'Surprise parties, unexpected gifts, sudden loud sounds, finding something new'},
+  {id:'proud',emoji:'🥹',name:'Proud',adj:'Accomplished & Tall',color:'linear-gradient(135deg,#00b894,#00cec9)',border:'#00b894',
+   desc:'Pride is that tall, glowing feeling when YOU did something amazing! When you learn to ride a bike or help someone — that warm glow in your chest is pride!',
+   body:['Stand up straight','Big smile','Feel warm inside','Lots of confidence'],
+   feels:[{icon:'⭐',text:'Shining like a star'},{icon:'💪',text:'Strong and capable'},{icon:'🌟',text:'Want others to know!'}],
+   tips:['Tell someone what you achieved!','Celebrate with a happy dance!','Draw or write about it','Be proud of small things too!'],
+   causes:'Finishing something hard, helping a friend, learning a new skill, being brave'},
+  {id:'excited',emoji:'🤩',name:'Excited',adj:'Thrilled & Buzzy',color:'linear-gradient(135deg,#fdcb6e,#e17055)',border:'#fdcb6e',
+   desc:'Excitement is that buzzy, electric feeling when something AMAZING is about to happen! Your body is so ready that it can\'t sit still. It feels like happiness times ten!',
+   body:['Can\'t sit still','Talking fast','Big bright eyes','Lots of energy'],
+   feels:[{icon:'⚡',text:'Electric and buzzy'},{icon:'🎠',text:'Spinning with joy'},{icon:'🚀',text:'Ready to launch!'}],
+   tips:['Channel it into doing!','Wiggle out the energy!','Tell everyone your news','Write a list of what to expect'],
+   causes:'Birthday parties, holidays, seeing friends, getting a new toy, going somewhere new'},
+  {id:'bored',emoji:'😑',name:'Bored',adj:'Unstimulated & Restless',color:'linear-gradient(135deg,#dfe6e9,#b2bec3)',border:'#b2bec3',
+   desc:'Boredom is that flat, empty feeling when nothing seems interesting. Here\'s a secret — boredom is actually GOOD because it pushes your brain to be creative!',
+   body:['Yawning lots','Heavy eyelids','Restless fidgeting','Hard to focus'],
+   feels:[{icon:'🌫️',text:'Foggy and flat'},{icon:'🐢',text:'Slow and draggy'},{icon:'💭',text:'Mind drifts away'}],
+   tips:['Invent a new game!','Draw something imaginary','Build with blocks or LEGO','Go outside and explore!'],
+   causes:'Nothing to do, waiting, rainy days, when things feel too easy or too slow'},
+  {id:'embarrassed',emoji:'😳',name:'Embarrassed',adj:'Shy & Red-faced',color:'linear-gradient(135deg,#fab1a0,#e17055)',border:'#fab1a0',
+   desc:'Embarrassment is that hot, "hide me!" feeling when you think people are all looking at you after something awkward. Everyone gets embarrassed — even adults!',
+   body:['Face goes red','Look down or away','Feel very hot','Want to disappear!'],
+   feels:[{icon:'🌹',text:'Face feels burning hot'},{icon:'🙈',text:'Want to hide'},{icon:'💦',text:'A bit sweaty'}],
+   tips:['Take a breath and smile','Laugh at yourself — it\'s okay!','Remember everyone has oops moments','It will be forgotten soon!'],
+   causes:'Falling over, saying the wrong thing, forgetting words, someone pointing at you'},
+  {id:'grateful',emoji:'🥰',name:'Grateful',adj:'Thankful & Warm',color:'linear-gradient(135deg,#ff9ff3,#f368e0)',border:'#ff9ff3',
+   desc:'Gratitude is that warm, full feeling when you notice how lucky you are for all the good things in your life — family, food, friends, health, and love!',
+   body:['Calm and peaceful','Warm in chest','Soft gentle smile','Want to give back'],
+   feels:[{icon:'🌸',text:'Like flowers blooming inside'},{icon:'🕊️',text:'Calm and at peace'},{icon:'❤️',text:'Full of love'}],
+   tips:['Say "thank you" and mean it!','Write 3 things you\'re grateful for','Give someone a surprise hug','Do something kind for no reason'],
+   causes:'Someone helps you, receiving kindness, having family and friends, feeling safe and loved'},
+];
+
+const SCENARIOS=[
+  {emoji:'🎂',story:'It is your birthday! Your family baked your favourite cake and everyone is singing Happy Birthday to you!',answer:'happy',question:'How do you feel?'},
+  {emoji:'🐕',story:'Your dog ran away and you cannot find him anywhere. You look and look but he is gone.',answer:'sad',question:'How do you feel?'},
+  {emoji:'🧩',story:'You built an enormous puzzle all by yourself! It took three whole days!',answer:'proud',question:'How do you feel?'},
+  {emoji:'🌩️',story:'There is a huge thunderstorm at night. The thunder is very loud and the lights went out!',answer:'scared',question:'How do you feel?'},
+  {emoji:'🎁',story:'You see a huge wrapped present with your name on it and you have NO idea what is inside!',answer:'excited',question:'How do you feel?'},
+  {emoji:'⛈️',story:'It is raining and you cannot go outside. There is nothing on TV and nothing to do.',answer:'bored',question:'How do you feel?'},
+  {emoji:'🤝',story:'A classmate shared their snack with you when you forgot yours at home. That was so kind!',answer:'grateful',question:'How do you feel?'},
+  {emoji:'😤',story:'Your big brother keeps changing the TV channel every time YOUR show comes on! It is so unfair!',answer:'angry',question:'How do you feel?'},
+  {emoji:'🎉',story:'You walk into a dark room and suddenly all your friends jump out and shout SURPRISE!',answer:'surprised',question:'How do you feel?'},
+  {emoji:'🙊',story:'You tripped and fell in front of your whole class. Everyone turned to look at you.',answer:'embarrassed',question:'How do you feel?'},
+];
+
+const ACTIVITIES=[
+  {title:'😊 Feelings Thermometer',emoji:'🌡️',
+   desc:'Draw a thermometer and write all your feelings from 1 (tiny bit) to 10 (really really strong). Every time you feel something, mark where it is on the thermometer!',
+   steps:['Draw a tall thermometer on paper','Write a feeling at the top (e.g. ANGRY)','Mark 1 at the bottom = a tiny bit','Mark 10 at the top = super super strong','Colour it in when you feel that feeling!']},
+  {title:'🪞 Mirror Faces',emoji:'😮',
+   desc:'Stand in front of a mirror and practice making different emotion faces! Can you make your face show happy, sad, angry, scared, and surprised?',
+   steps:['Stand in front of a mirror','Think of HAPPY — what does your face do?','Try SAD — how does your mouth look?','Try ANGRY — scrunch that face!','Take turns with a family member — can they guess?']},
+  {title:'📔 Feelings Journal',emoji:'✏️',
+   desc:'Keep a special feelings journal where you draw or write how you felt each day. Over time you will see patterns about what makes you happy or sad!',
+   steps:['Find a special notebook','Every day before bed, draw how you felt','Write one thing that made you feel that way','Draw your face showing that emotion','After a week, look back — what do you notice?']},
+  {title:'🎭 Emotion Charades',emoji:'🎪',
+   desc:'Play an emotions guessing game with your family! Act out a feeling without using words and see if others can guess which emotion you are showing!',
+   steps:['Write emotions on small slips of paper','Take turns picking a slip','Act out that emotion with only your body and face','No words or sounds allowed!','First person to guess gets a point!']},
+  {title:'🧘 Calm-Down Toolkit',emoji:'🌈',
+   desc:'When big feelings feel too big, having tools to calm down really helps! Let\'s build your personal calm-down toolkit together.',
+   steps:['Deep breathing: breathe in for 4, hold for 4, out for 4','Rainbow search: find something red, orange, yellow, green, blue, purple','Squeeze a pillow or stuffed animal really hard then let go','Do 10 jumping jacks to shake out the feeling!','Draw the feeling — getting it out on paper helps!']},
+];
+
+let selectedEmotion=null,scIdx=0,scScore=0,stars=0;
+
+// ── EXPLORE ──────────────────────────────────
+function buildExplore(){
+  const p=document.getElementById('panel-explore');
+  p.innerHTML=`
+    <div class="emotion-grid">
+      ${EMOTIONS.map(e=>`
+        <div class="em-card" id="emc-${e.id}" style="background:${e.color}" onclick="showEmotionDetail('${e.id}')">
+          <span class="em-face">${e.emoji}</span>
+          <div class="em-name" style="color:#fff">${e.name}</div>
+          <div class="em-adj" style="color:rgba(255,255,255,.85)">${e.adj}</div>
+        </div>`).join('')}
+    </div>
+    <div id="emotionDetail"></div>
+  `;
+}
+
+function showEmotionDetail(id){
+  const e=EMOTIONS.find(x=>x.id===id);
+  if(!e)return;
+  document.querySelectorAll('.em-card').forEach(c=>c.classList.remove('selected'));
+  document.getElementById('emc-'+id)?.classList.add('selected');
+  document.getElementById('emc-'+id).style.borderColor='white';
+  document.getElementById('emotionDetail').innerHTML=`
+    <div class="detail-card" style="border-color:${e.border}">
+      <span class="detail-face">${e.emoji}</span>
+      <div class="detail-name" style="color:#333">${e.name}</div>
+      <div class="detail-desc">${e.desc}</div>
+      <div class="body-map">
+        <div class="body-map-title">🫀 What happens in your body:</div>
+        <div class="body-parts">${e.body.map(b=>`<div class="bp">${b}</div>`).join('')}</div>
+      </div>
+      <div style="margin-bottom:14px">
+        ${e.feels.map(f=>`<div class="feel-bar" style="background:${e.color.replace('linear-gradient(135deg,','').split(',')[0]}22;border:1px solid ${e.border}40"><span class="feel-icon">${f.icon}</span><span style="font-size:.88rem;font-weight:700;color:#444">${f.text}</span></div>`).join('')}
+      </div>
+      <div class="tips-box" style="background:#f9f5ff;border-radius:18px;padding:14px 16px">
+        <div class="tips-title">💡 What can help:</div>
+        ${e.tips.map(t=>`<div class="tip-item"><span>✨</span><span>${t}</span></div>`).join('')}
+      </div>
+      <div style="margin-top:12px;background:#fff3cd;border-radius:14px;padding:12px 14px;font-size:.85rem;font-weight:700;color:#856404">
+        🌟 This feeling often comes from: ${e.causes}
+      </div>
+    </div>
+  `;
+  document.getElementById('emotionDetail').scrollIntoView({behavior:'smooth',block:'nearest'});
+  stars++;document.getElementById('stars').textContent=stars;
+}
+
+// ── SCENARIO QUIZ ────────────────────────────
+function buildQuiz(){
+  scIdx=0;scScore=0;
+  document.getElementById('qscore').textContent='0';
+  nextScenario();
+}
+
+function nextScenario(){
+  if(scIdx>=SCENARIOS.length){showQuizEnd();return;}
+  const sc=SCENARIOS[scIdx];
+  const others=EMOTIONS.filter(e=>e.id!==sc.answer).sort(()=>Math.random()-.5).slice(0,5);
+  const correct=EMOTIONS.find(e=>e.id===sc.answer);
+  const opts=[correct,...others].sort(()=>Math.random()-.5);
+  document.getElementById('panel-quiz').innerHTML=`
+    <div style="text-align:center;margin-bottom:12px;font-size:.9rem;font-weight:700;color:var(--muted)">Question ${scIdx+1} of ${SCENARIOS.length}</div>
+    <div class="scenario-card">
+      <span class="scenario-emoji">${sc.emoji}</span>
+      <div class="scenario-story">${sc.story}</div>
+      <div class="scenario-q">${sc.question}</div>
+      <div class="em-options">
+        ${opts.map(o=>`<div class="em-opt" onclick="checkScenario(this,'${o.id}','${sc.answer}')"><div style="font-size:1.8rem">${o.emoji}</div>${o.name}</div>`).join('')}
+      </div>
+      <div class="sc-feedback" id="scfb"></div>
+    </div>
+  `;
+}
+
+function checkScenario(el,chosen,correct){
+  document.querySelectorAll('.em-opt').forEach(e=>e.onclick=null);
+  const fb=document.getElementById('scfb');
+  const correctEmo=EMOTIONS.find(e=>e.id===correct);
+  if(chosen===correct){
+    el.classList.add('correct');
+    scScore++;stars+=2;
+    document.getElementById('qscore').textContent=scScore;
+    document.getElementById('stars').textContent=stars;
+    fb.textContent=`🎉 Yes! That would feel ${correctEmo.name}! ${correctEmo.emoji}`;
+    fb.style.color='#16a34a';
+  } else {
+    el.classList.add('wrong');
+    document.querySelectorAll('.em-opt').forEach(e=>{if(e.textContent.includes(correctEmo.name))e.classList.add('correct');});
+    fb.textContent=`This would feel ${correctEmo.name} ${correctEmo.emoji} — that's okay!`;
+    fb.style.color='#e53935';
+  }
+  scIdx++;
+  setTimeout(()=>{
+    const btn=document.createElement('button');
+    btn.className='next-btn';
+    btn.textContent=scIdx<SCENARIOS.length?'Next Scenario →':'See My Results 🏆';
+    btn.onclick=()=>nextScenario();
+    document.getElementById('panel-quiz').querySelector('.scenario-card').appendChild(btn);
+  },600);
+}
+
+function showQuizEnd(){
+  const pct=Math.round(scScore/SCENARIOS.length*100);
+  const emoji=pct>=80?'🏆':pct>=60?'⭐':'🌱';
+  const msg=pct>=80?'Emotions Expert!':pct>=60?'Great Empathy!':'Keep Learning!';
+  document.getElementById('panel-quiz').innerHTML=`
+    <div class="detail-card" style="text-align:center">
+      <div style="font-size:5rem;margin-bottom:12px">${emoji}</div>
+      <div style="font-family:'Fredoka One',cursive;font-size:2rem;color:var(--ink);margin-bottom:8px">${msg}</div>
+      <div style="font-size:3rem;font-weight:900;color:#667eea;margin:10px 0">${scScore}/${SCENARIOS.length}</div>
+      <div style="color:var(--muted);font-weight:700;margin-bottom:20px">You understood ${scScore} out of ${SCENARIOS.length} feelings!</div>
+      <button class="next-btn" onclick="buildQuiz()">🔄 Play Again!</button>
+    </div>`;
+}
+
+// ── ACTIVITIES ───────────────────────────────
+function buildActivities(){
+  document.getElementById('panel-activities').innerHTML=`
+    <div style="text-align:center;margin-bottom:16px;font-size:.95rem;font-weight:700;color:var(--muted)">Tap each step to check it off!</div>
+    ${ACTIVITIES.map((a,ai)=>`
+      <div class="activity-card">
+        <div class="act-title">${a.emoji} ${a.title}</div>
+        <div class="act-desc">${a.desc}</div>
+        <div class="act-steps">
+          ${a.steps.map((s,si)=>`
+            <div class="act-step" id="step-${ai}-${si}" onclick="toggleStep(${ai},${si})">
+              <div class="act-step-num">${si+1}</div>
+              <div>${s}</div>
+            </div>`).join('')}
+        </div>
+      </div>`).join('')}
+  `;
+}
+
+function toggleStep(ai,si){
+  const el=document.getElementById(`step-${ai}-${si}`);
+  el.classList.toggle('done');
+  if(el.classList.contains('done')){stars++;document.getElementById('stars').textContent=stars;}
+}
+
+// ── TABS ─────────────────────────────────────
+function setTab(id,btn){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(b=>{b.classList.remove('active');b.style.background='';b.style.color='';});
+  document.getElementById('panel-'+id).classList.add('active');
+  btn.classList.add('active');
+  btn.style.background='linear-gradient(135deg,#667eea,#764ba2)';
+  btn.style.color='white';
+  if(id==='explore')buildExplore();
+  else if(id==='quiz')buildQuiz();
+  else buildActivities();
+}
+
+buildExplore();
+</script>
+</body>
+</html>

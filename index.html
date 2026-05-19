@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌟 Wonder Kids — Learning World</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Lilita+One&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════
+   TOKENS & RESET
+═══════════════════════════════════════════════════ */
+:root {
+  --bg:        #0d0f1c;
+  --surface:   #13162a;
+  --card:      #181c35;
+  --card2:     #1e2340;
+  --border:    rgba(255,255,255,0.07);
+  --border2:   rgba(255,255,255,0.12);
+
+  --star:   #ffd166;
+  --teal:   #06d6a0;
+  --pink:   #ff6b9d;
+  --sky:    #48cae4;
+  --purple: #9b5de5;
+  --orange: #f97316;
+  --lime:   #a3e635;
+  --red:    #f87171;
+
+  --text:   #eef0ff;
+  --muted:  rgba(238,240,255,0.5);
+  --radius: 24px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── Animated starfield background ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0;
+  background:
+    radial-gradient(ellipse 80% 50% at 10% 0%,   rgba(155,93,229,0.18) 0%, transparent 55%),
+    radial-gradient(ellipse 60% 40% at 90% 100%,  rgba(6,214,160,0.12) 0%, transparent 55%),
+    radial-gradient(ellipse 50% 60% at 50% 50%,   rgba(255,107,157,0.07) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+/* ═══════════════════════════════════════════════════
+   FLOATING PARTICLES
+═══════════════════════════════════════════════════ */
+.particles {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+}
+.particle {
+  position: absolute;
+  border-radius: 50%;
+  animation: drift linear infinite;
+  opacity: 0;
+}
+@keyframes drift {
+  0%   { transform: translateY(110vh) rotate(0deg);   opacity: 0; }
+  10%  { opacity: 1; }
+  90%  { opacity: 0.6; }
+  100% { transform: translateY(-10vh) rotate(720deg); opacity: 0; }
+}
+
+/* ═══════════════════════════════════════════════════
+   LAYOUT SHELL
+═══════════════════════════════════════════════════ */
+.shell { position: relative; z-index: 1; }
+
+/* ═══════════════════════════════════════════════════
+   HERO HEADER
+═══════════════════════════════════════════════════ */
+.hero {
+  padding: 48px 20px 36px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.hero::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 80%; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border2), transparent);
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255,209,102,0.12);
+  border: 1px solid rgba(255,209,102,0.3);
+  border-radius: 50px;
+  padding: 6px 18px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--star);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+  animation: fadeSlide 0.6s ease both;
+}
+
+.hero-title {
+  font-family: 'Lilita One', cursive;
+  font-size: clamp(2.8rem, 9vw, 5.5rem);
+  line-height: 1.05;
+  margin-bottom: 14px;
+  animation: fadeSlide 0.6s 0.1s ease both;
+  position: relative;
+}
+.hero-title .word1 {
+  background: linear-gradient(135deg, #ffd166, #ff9f43);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.hero-title .word2 {
+  background: linear-gradient(135deg, #06d6a0, #48cae4);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.hero-title .word3 {
+  background: linear-gradient(135deg, #ff6b9d, #9b5de5);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+
+.hero-sub {
+  font-size: clamp(1rem, 2.5vw, 1.25rem);
+  color: var(--muted);
+  font-weight: 600;
+  max-width: 500px;
+  margin: 0 auto 28px;
+  line-height: 1.6;
+  animation: fadeSlide 0.6s 0.2s ease both;
+}
+
+/* STATS ROW */
+.stats-row {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  animation: fadeSlide 0.6s 0.3s ease both;
+}
+.stat-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--card);
+  border: 1px solid var(--border2);
+  border-radius: 50px;
+  padding: 10px 20px;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--text);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+}
+.stat-chip .num {
+  font-family: 'Lilita One', cursive;
+  font-size: 1.3rem;
+  color: var(--star);
+  line-height: 1;
+}
+
+@keyframes fadeSlide {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ═══════════════════════════════════════════════════
+   SEARCH BAR
+═══════════════════════════════════════════════════ */
+.search-wrap {
+  max-width: 500px;
+  margin: 0 auto 40px;
+  padding: 0 20px;
+  position: relative;
+  animation: fadeSlide 0.6s 0.35s ease both;
+}
+.search-input {
+  width: 100%;
+  padding: 16px 56px 16px 24px;
+  background: var(--card2);
+  border: 1.5px solid var(--border2);
+  border-radius: 50px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text);
+  outline: none;
+  transition: all 0.2s;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+}
+.search-input::placeholder { color: var(--muted); }
+.search-input:focus {
+  border-color: rgba(255,209,102,0.5);
+  box-shadow: 0 0 0 3px rgba(255,209,102,0.1), 0 8px 32px rgba(0,0,0,0.3);
+}
+.search-icon {
+  position: absolute;
+  right: 38px; top: 50%;
+  transform: translateY(-50%);
+  font-size: 1.2rem;
+  pointer-events: none;
+}
+
+/* ═══════════════════════════════════════════════════
+   CATEGORY FILTER PILLS
+═══════════════════════════════════════════════════ */
+.filter-scroll {
+  overflow-x: auto;
+  padding: 0 20px 20px;
+  scrollbar-width: none;
+}
+.filter-scroll::-webkit-scrollbar { display: none; }
+.filter-row {
+  display: flex;
+  gap: 10px;
+  width: max-content;
+  margin: 0 auto;
+}
+.filter-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: 0.85rem;
+  padding: 9px 20px;
+  border-radius: 50px;
+  border: 1.5px solid var(--border2);
+  background: var(--card);
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+}
+.filter-pill:hover { color: var(--text); border-color: rgba(255,255,255,0.25); }
+.filter-pill.active {
+  color: #0d0f1c;
+  border-color: transparent;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+}
+
+/* ═══════════════════════════════════════════════════
+   MAIN CONTENT AREA
+═══════════════════════════════════════════════════ */
+.content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px 80px;
+}
+
+/* ── CATEGORY SECTIONS ── */
+.cat-section {
+  margin-bottom: 52px;
+  animation: fadeSlide 0.5s ease both;
+}
+.cat-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 20px;
+  position: relative;
+}
+.cat-header::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--border2), transparent);
+}
+.cat-icon {
+  width: 48px; height: 48px;
+  border-radius: 16px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.5rem;
+  flex-shrink: 0;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+}
+.cat-label {
+  font-family: 'Lilita One', cursive;
+  font-size: 1.5rem;
+  color: var(--text);
+}
+.cat-count {
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--muted);
+  background: var(--card);
+  border: 1px solid var(--border2);
+  border-radius: 50px;
+  padding: 3px 11px;
+}
+
+/* ── APP CARD GRID ── */
+.apps-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+/* ── APP CARD ── */
+.app-card {
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.34, 1.2, 0.64, 1);
+  position: relative;
+  text-decoration: none;
+  display: block;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+  animation: cardIn 0.5s ease both;
+}
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(20px) scale(0.96); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.app-card:hover {
+  transform: translateY(-8px) scale(1.02);
+  border-color: rgba(255,255,255,0.2);
+  box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+  z-index: 2;
+}
+.app-card:active { transform: translateY(-4px) scale(1.01); }
+
+/* card shine on hover */
+.app-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, transparent 60%);
+  opacity: 0;
+  transition: opacity 0.25s;
+  z-index: 0;
+  border-radius: var(--radius);
+}
+.app-card:hover::before { opacity: 1; }
+
+/* colored top strip */
+.card-strip {
+  height: 5px;
+  width: 100%;
+  position: relative; z-index: 1;
+}
+
+/* visual area */
+.card-visual {
+  height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+.card-visual::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, transparent 40%, var(--card) 100%);
+}
+.card-emoji {
+  font-size: clamp(3rem, 7vw, 4rem);
+  position: relative; z-index: 1;
+  filter: drop-shadow(0 6px 16px rgba(0,0,0,0.4));
+  transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  line-height: 1;
+}
+.app-card:hover .card-emoji { transform: scale(1.2) rotate(-5deg); }
+
+/* card body */
+.card-body {
+  padding: 12px 16px 18px;
+  position: relative; z-index: 1;
+}
+.card-number {
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 4px;
+  font-family: 'Nunito', sans-serif;
+}
+.card-name {
+  font-family: 'Baloo 2', cursive;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 4px;
+  line-height: 1.2;
+}
+.card-desc {
+  font-size: 0.77rem;
+  color: var(--muted);
+  font-weight: 600;
+  line-height: 1.4;
+  margin-bottom: 12px;
+}
+.card-tags {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.tag {
+  font-size: 0.66rem;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 50px;
+  border: 1px solid transparent;
+  letter-spacing: 0.3px;
+}
+.card-arrow {
+  position: absolute;
+  right: 16px; bottom: 18px;
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.85rem;
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.12);
+  transition: all 0.25s;
+  opacity: 0;
+  transform: translateX(-6px);
+}
+.app-card:hover .card-arrow {
+  opacity: 1;
+  transform: translateX(0);
+  background: rgba(255,255,255,0.15);
+}
+
+/* ═══════════════════════════════════════════════════
+   FEATURED / HERO CARD (larger)
+═══════════════════════════════════════════════════ */
+.featured-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.app-card.featured {
+  grid-column: span 1;
+}
+.app-card.featured .card-visual { height: 150px; }
+.app-card.featured .card-emoji { font-size: 4.5rem; }
+
+/* ═══════════════════════════════════════════════════
+   NO RESULTS
+═══════════════════════════════════════════════════ */
+.no-results {
+  text-align: center;
+  padding: 80px 20px;
+  color: var(--muted);
+}
+.no-results .big { font-size: 5rem; display: block; margin-bottom: 16px; }
+.no-results p { font-size: 1.1rem; font-weight: 700; }
+
+/* ═══════════════════════════════════════════════════
+   FOOTER
+═══════════════════════════════════════════════════ */
+footer {
+  text-align: center;
+  padding: 32px 20px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+  position: relative; z-index: 1;
+}
+.footer-stars { font-size: 1.5rem; letter-spacing: 6px; margin-bottom: 8px; display: block; }
+
+/* ═══════════════════════════════════════════════════
+   MODAL OVERLAY (for app launch)
+═══════════════════════════════════════════════════ */
+.launch-modal {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.85);
+  z-index: 1000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(8px);
+  padding: 20px;
+}
+.launch-modal.open { display: flex; }
+.launch-box {
+  background: var(--card2);
+  border: 1.5px solid var(--border2);
+  border-radius: 28px;
+  padding: 36px 32px;
+  max-width: 380px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 40px 80px rgba(0,0,0,0.6);
+  animation: modalPop 0.35s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes modalPop { from{transform:scale(0.8);opacity:0} to{transform:scale(1);opacity:1} }
+.launch-emoji { font-size: 5rem; display: block; margin-bottom: 14px; }
+.launch-name { font-family: 'Lilita One', cursive; font-size: 1.8rem; color: var(--text); margin-bottom: 8px; }
+.launch-desc { color: var(--muted); font-size: 0.95rem; font-weight: 600; line-height: 1.6; margin-bottom: 24px; }
+.launch-btn {
+  font-family: 'Baloo 2', cursive;
+  font-size: 1.1rem;
+  font-weight: 800;
+  padding: 14px 40px;
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: block;
+  width: 100%;
+  margin-bottom: 10px;
+}
+.launch-btn.go { color: #0d0f1c; box-shadow: 0 4px 20px rgba(0,0,0,0.3); }
+.launch-btn.go:hover { transform: scale(1.04); }
+.launch-btn.cancel { background: transparent; border: 1.5px solid var(--border2); color: var(--muted); }
+.launch-btn.cancel:hover { border-color: rgba(255,255,255,0.3); color: var(--text); }
+.launch-filename {
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin-top: 10px;
+  font-weight: 600;
+  font-family: monospace;
+}
+
+/* ═══════════════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════════════ */
+@media (max-width: 560px) {
+  .apps-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .featured-row { grid-template-columns: 1fr 1fr; }
+  .app-card.featured .card-visual { height: 110px; }
+}
+@media (max-width: 380px) {
+  .apps-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .card-body { padding: 10px 12px 14px; }
+  .card-name { font-size: 0.9rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- Animated particles -->
+<div class="particles" id="particles"></div>
+
+<div class="shell">
+
+  <!-- ── HERO ── -->
+  <section class="hero">
+    <div class="hero-badge">✨ 16 Learning Apps Inside</div>
+    <h1 class="hero-title">
+      <span class="word1">Wonder</span><br>
+      <span class="word2">Kids</span> <span class="word3">World</span>
+    </h1>
+    <p class="hero-sub">Your magical learning adventure — games, science, art, stories and so much more!</p>
+
+    <div class="stats-row">
+      <div class="stat-chip"><span class="num">16</span> Apps</div>
+      <div class="stat-chip"><span class="num">8</span> Categories</div>
+      <div class="stat-chip"><span class="num">∞</span> Fun</div>
+      <div class="stat-chip">👧 Age 5+</div>
+    </div>
+  </section>
+
+  <!-- ── SEARCH ── -->
+  <div class="search-wrap">
+    <input class="search-input" type="text" id="searchInput" placeholder="🔍  Search games, maths, science..." oninput="filterApps()">
+    <span class="search-icon">✨</span>
+  </div>
+
+  <!-- ── CATEGORY FILTERS ── -->
+  <div class="filter-scroll">
+    <div class="filter-row" id="filterRow"></div>
+  </div>
+
+  <!-- ── MAIN CONTENT ── -->
+  <div class="content" id="content"></div>
+
+  <!-- ── FOOTER ── -->
+  <footer>
+    <span class="footer-stars">⭐🌙🌟</span>
+    Made with ❤️ for curious little minds everywhere!
+  </footer>
+
+</div>
+
+<!-- ── LAUNCH MODAL ── -->
+<div class="launch-modal" id="launchModal">
+  <div class="launch-box" id="launchBox"></div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════
+// DATA — ALL 16 APPS
+// ══════════════════════════════════════════════════════════
+const APPS = [
+  // ── MATHS ──
+  {
+    id:1, num:'01', cat:'maths', catLabel:'🔢 Maths & Numbers',
+    emoji:'🍎', name:'Fun Learning World',
+    desc:'Count fruits, learn shapes, do maths quizzes and explore coding basics!',
+    file:'kids-learning-platform.html',
+    tags:['Counting','Shapes','Coding'],
+    color:'#06d6a0', bg:'linear-gradient(135deg,#0a4035,#06d6a0)',
+    tagStyle:'background:rgba(6,214,160,0.15);color:#06d6a0;border-color:rgba(6,214,160,0.3);',
+  },
+  {
+    id:4, num:'04', cat:'maths', catLabel:'🔢 Maths & Numbers',
+    emoji:'✖️', name:'Times Tables Trainer',
+    desc:'Master multiplication 1–12 with a live timer and streak counter!',
+    file:'4-times-tables.html',
+    tags:['Multiply','Timer','Streaks'],
+    color:'#f97316', bg:'linear-gradient(135deg,#4a1500,#f97316)',
+    tagStyle:'background:rgba(249,115,22,0.15);color:#f97316;border-color:rgba(249,115,22,0.3);',
+  },
+  {
+    id:8, num:'08', cat:'maths', catLabel:'🔢 Maths & Numbers',
+    emoji:'🫧', name:'Bubble Pop Math',
+    desc:'Pop the bubble with the right answer! Gets faster as you level up.',
+    file:'8-bubble-pop-math.html',
+    tags:['Addition','Speed','Levels'],
+    color:'#48cae4', bg:'linear-gradient(135deg,#01304a,#48cae4)',
+    tagStyle:'background:rgba(72,202,228,0.15);color:#48cae4;border-color:rgba(72,202,228,0.3);',
+  },
+  {
+    id:9, num:'09', cat:'maths', catLabel:'🔢 Maths & Numbers',
+    emoji:'🧩', name:'Pattern Detective',
+    desc:'Spot emoji patterns, sort objects, and crack number sequences!',
+    file:'9-pattern-logic.html',
+    tags:['Patterns','Logic','Sorting'],
+    color:'#9b5de5', bg:'linear-gradient(135deg,#2a0a50,#9b5de5)',
+    tagStyle:'background:rgba(155,93,229,0.15);color:#9b5de5;border-color:rgba(155,93,229,0.3);',
+  },
+
+  // ── GAMES ──
+  {
+    id:3, num:'03', cat:'games', catLabel:'🎮 Games',
+    emoji:'🐍', name:'Snake!',
+    desc:'Classic snake arcade with neon glow — eat apples, grow longer, avoid walls!',
+    file:'3-snake-game.html',
+    tags:['Arcade','Reflexes','Levels'],
+    color:'#06d6a0', bg:'linear-gradient(135deg,#022a1e,#06d6a0)',
+    tagStyle:'background:rgba(6,214,160,0.15);color:#06d6a0;border-color:rgba(6,214,160,0.3);',
+  },
+  {
+    id:5, num:'05', cat:'games', catLabel:'🎮 Games',
+    emoji:'🔨', name:'Whack-a-Mole!',
+    desc:'Tap moles as they pop up! Avoid bombs, build combos, 3 difficulty levels.',
+    file:'5-whack-a-mole.html',
+    tags:['Speed','Reflexes','Combos'],
+    color:'#ffd166', bg:'linear-gradient(135deg,#3d2800,#ffd166)',
+    tagStyle:'background:rgba(255,209,102,0.15);color:#ffd166;border-color:rgba(255,209,102,0.3);',
+  },
+  {
+    id:1, num:'01b', cat:'games', catLabel:'🎮 Games',
+    emoji:'🃏', name:'Memory Match',
+    desc:'Flip cards to find emoji pairs. Race the clock and beat your best moves!',
+    file:'1-memory-match.html',
+    tags:['Memory','Cards','Timer'],
+    color:'#ff6b9d', bg:'linear-gradient(135deg,#3d0020,#ff6b9d)',
+    tagStyle:'background:rgba(255,107,157,0.15);color:#ff6b9d;border-color:rgba(255,107,157,0.3);',
+  },
+
+  // ── LANGUAGE ──
+  {
+    id:2, num:'02', cat:'language', catLabel:'🔤 Language & Words',
+    emoji:'🔤', name:'Spell It!',
+    desc:'Tap letter tiles to spell animals, fruits and more. Use hints if stuck!',
+    file:'2-spell-it.html',
+    tags:['Spelling','Vocabulary','Hints'],
+    color:'#f87171', bg:'linear-gradient(135deg,#3d0a0a,#f87171)',
+    tagStyle:'background:rgba(248,113,113,0.15);color:#f87171;border-color:rgba(248,113,113,0.3);',
+  },
+  {
+    id:6, num:'06', cat:'language', catLabel:'🔤 Language & Words',
+    emoji:'🔀', name:'Word Scramble',
+    desc:'Unscramble letters to find the hidden word before the timer runs out!',
+    file:'6-word-scramble.html',
+    tags:['Unscramble','Timer','Hints'],
+    color:'#9b5de5', bg:'linear-gradient(135deg,#1a0040,#9b5de5)',
+    tagStyle:'background:rgba(155,93,229,0.15);color:#9b5de5;border-color:rgba(155,93,229,0.3);',
+  },
+  {
+    id:10, num:'10', cat:'language', catLabel:'🔤 Language & Words',
+    emoji:'📖', name:'Story Builder',
+    desc:'Pick a hero, villain, magic item and ending — build your own fairy tale!',
+    file:'10-story-builder.html',
+    tags:['Stories','Creative','Read Aloud'],
+    color:'#f97316', bg:'linear-gradient(135deg,#3d1500,#f97316)',
+    tagStyle:'background:rgba(249,115,22,0.15);color:#f97316;border-color:rgba(249,115,22,0.3);',
+  },
+
+  // ── SCIENCE ──
+  {
+    id:7, num:'07', cat:'science', catLabel:'🔬 Science & Discovery',
+    emoji:'🎨', name:'Color Lab',
+    desc:'Mix paint colors to discover new ones! Fill the recipe book with 10 secrets.',
+    file:'7-color-lab.html',
+    tags:['Chemistry','Colors','Discovery'],
+    color:'#ff6b9d', bg:'linear-gradient(135deg,#3d001a,#ff6b9d)',
+    tagStyle:'background:rgba(255,107,157,0.15);color:#ff6b9d;border-color:rgba(255,107,157,0.3);',
+  },
+  {
+    id:11, num:'11', cat:'science', catLabel:'🔬 Science & Discovery',
+    emoji:'🔬', name:'Science Lab',
+    desc:'9 real home experiments with step-by-step guides and science explanations!',
+    file:'11-science-lab.html',
+    tags:['Experiments','Physics','Chemistry'],
+    color:'#48cae4', bg:'linear-gradient(135deg,#001a2e,#48cae4)',
+    tagStyle:'background:rgba(72,202,228,0.15);color:#48cae4;border-color:rgba(72,202,228,0.3);',
+  },
+
+  // ── KNOWLEDGE ──
+  {
+    id:12, num:'12', cat:'knowledge', catLabel:'🌍 Knowledge & World',
+    emoji:'🌍', name:'Wonder World Encyclopedia',
+    desc:'Planets, animals, birds, butterflies, cars, weather, ocean and more — 40 topics!',
+    file:'12-kids-encyclopedia.html',
+    tags:['Planets','Animals','Cars'],
+    color:'#ffd166', bg:'linear-gradient(135deg,#2a1a00,#ffd166)',
+    tagStyle:'background:rgba(255,209,102,0.15);color:#ffd166;border-color:rgba(255,209,102,0.3);',
+  },
+  {
+    id:13, num:'13', cat:'knowledge', catLabel:'🌍 Knowledge & World',
+    emoji:'🌍', name:'World Flags Quiz',
+    desc:'Learn 20 country flags with capitals, populations and fun facts. Quiz & learn modes!',
+    file:'13-world-flags.html',
+    tags:['Geography','Flags','Quiz'],
+    color:'#06d6a0', bg:'linear-gradient(135deg,#002a1e,#06d6a0)',
+    tagStyle:'background:rgba(6,214,160,0.15);color:#06d6a0;border-color:rgba(6,214,160,0.3);',
+  },
+
+  // ── LIFE SKILLS ──
+  {
+    id:14, num:'14', cat:'skills', catLabel:'🧠 Life Skills',
+    emoji:'⏰', name:'Tell the Time',
+    desc:'Drag clock hands, read the time, set the clock — 4 interactive modes!',
+    file:'14-tell-time.html',
+    tags:['Clock','Time','Interactive'],
+    color:'#f97316', bg:'linear-gradient(135deg,#2a0a00,#f97316)',
+    tagStyle:'background:rgba(249,115,22,0.15);color:#f97316;border-color:rgba(249,115,22,0.3);',
+  },
+  {
+    id:15, num:'15', cat:'skills', catLabel:'🧠 Life Skills',
+    emoji:'😊', name:'Emotions Explorer',
+    desc:'Learn 10 emotions, scenario quiz, body feelings and calming activities!',
+    file:'15-emotions.html',
+    tags:['Emotions','EQ','Activities'],
+    color:'#9b5de5', bg:'linear-gradient(135deg,#1a002a,#9b5de5)',
+    tagStyle:'background:rgba(155,93,229,0.15);color:#9b5de5;border-color:rgba(155,93,229,0.3);',
+  },
+
+  // ── CREATIVE ──
+  {
+    id:16, num:'16', cat:'creative', catLabel:'🎨 Creative',
+    emoji:'🎮', name:'Pixel Art Maker',
+    desc:'Free draw pixels, color by number templates, save your gallery of art!',
+    file:'16-pixel-art.html',
+    tags:['Art','Pixels','Gallery'],
+    color:'#ff6b9d', bg:'linear-gradient(135deg,#2a0010,#ff6b9d)',
+    tagStyle:'background:rgba(255,107,157,0.15);color:#ff6b9d;border-color:rgba(255,107,157,0.3);',
+  },
+];
+
+// ── CATEGORIES ──
+const CATEGORIES = [
+  { id:'all',       label:'🌟 All Apps',       color:'#ffd166', bg:'linear-gradient(135deg,#ffd166,#f97316)' },
+  { id:'maths',     label:'🔢 Maths',          color:'#06d6a0', bg:'linear-gradient(135deg,#06d6a0,#48cae4)' },
+  { id:'games',     label:'🎮 Games',          color:'#ff6b9d', bg:'linear-gradient(135deg,#ff6b9d,#9b5de5)' },
+  { id:'language',  label:'🔤 Language',       color:'#f87171', bg:'linear-gradient(135deg,#f87171,#f97316)' },
+  { id:'science',   label:'🔬 Science',        color:'#48cae4', bg:'linear-gradient(135deg,#48cae4,#06d6a0)' },
+  { id:'knowledge', label:'🌍 Knowledge',      color:'#ffd166', bg:'linear-gradient(135deg,#ffd166,#06d6a0)' },
+  { id:'skills',    label:'🧠 Life Skills',    color:'#9b5de5', bg:'linear-gradient(135deg,#9b5de5,#f97316)' },
+  { id:'creative',  label:'🎨 Creative',       color:'#ff6b9d', bg:'linear-gradient(135deg,#ff6b9d,#ffd166)' },
+];
+
+const CAT_ICONS = {
+  maths:     { bg:'linear-gradient(135deg,#06d6a0,#48cae4)', icon:'🔢' },
+  games:     { bg:'linear-gradient(135deg,#ff6b9d,#9b5de5)', icon:'🎮' },
+  language:  { bg:'linear-gradient(135deg,#f87171,#f97316)', icon:'🔤' },
+  science:   { bg:'linear-gradient(135deg,#48cae4,#06d6a0)', icon:'🔬' },
+  knowledge: { bg:'linear-gradient(135deg,#ffd166,#06d6a0)', icon:'🌍' },
+  skills:    { bg:'linear-gradient(135deg,#9b5de5,#f97316)', icon:'🧠' },
+  creative:  { bg:'linear-gradient(135deg,#ff6b9d,#ffd166)', icon:'🎨' },
+};
+
+let activeFilter = 'all';
+let searchTerm = '';
+
+// ══════════════════════════════════════════════════════════
+// BUILD FILTER PILLS
+// ══════════════════════════════════════════════════════════
+function buildFilters() {
+  const row = document.getElementById('filterRow');
+  CATEGORIES.forEach(cat => {
+    const pill = document.createElement('button');
+    pill.className = 'filter-pill' + (cat.id === 'all' ? ' active' : '');
+    pill.textContent = cat.label;
+    if (cat.id === 'all') {
+      pill.style.background = cat.bg;
+      pill.style.color = '#0d0f1c';
+      pill.style.borderColor = 'transparent';
+    }
+    pill.onclick = () => {
+      document.querySelectorAll('.filter-pill').forEach(p => {
+        p.classList.remove('active');
+        p.style.background = ''; p.style.color = ''; p.style.borderColor = '';
+      });
+      pill.classList.add('active');
+      pill.style.background = cat.bg;
+      pill.style.color = '#0d0f1c';
+      pill.style.borderColor = 'transparent';
+      activeFilter = cat.id;
+      renderContent();
+    };
+    row.appendChild(pill);
+  });
+}
+
+// ══════════════════════════════════════════════════════════
+// FILTER & RENDER
+// ══════════════════════════════════════════════════════════
+function filterApps() {
+  searchTerm = document.getElementById('searchInput').value.toLowerCase().trim();
+  renderContent();
+}
+
+function getFiltered() {
+  return APPS.filter(app => {
+    const matchCat = activeFilter === 'all' || app.cat === activeFilter;
+    const matchSearch = !searchTerm ||
+      app.name.toLowerCase().includes(searchTerm) ||
+      app.desc.toLowerCase().includes(searchTerm) ||
+      app.tags.some(t => t.toLowerCase().includes(searchTerm)) ||
+      app.cat.toLowerCase().includes(searchTerm);
+    return matchCat && matchSearch;
+  });
+}
+
+function renderContent() {
+  const content = document.getElementById('content');
+  const filtered = getFiltered();
+
+  if (filtered.length === 0) {
+    content.innerHTML = `<div class="no-results"><span class="big">🔭</span><p>Nothing found for "${searchTerm}".<br>Try a different search!</p></div>`;
+    return;
+  }
+
+  if (searchTerm || activeFilter !== 'all') {
+    // Flat grid
+    content.innerHTML = `
+      <div class="cat-section">
+        <div class="cat-header">
+          <div class="cat-icon" style="background:${CAT_ICONS[activeFilter]?.bg||'linear-gradient(135deg,#ffd166,#f97316)'}">
+            ${CAT_ICONS[activeFilter]?.icon||'🌟'}
+          </div>
+          <span class="cat-label">${searchTerm ? `Results for "${searchTerm}"` : CATEGORIES.find(c=>c.id===activeFilter)?.label}</span>
+          <span class="cat-count">${filtered.length} apps</span>
+        </div>
+        <div class="apps-grid" id="flatGrid"></div>
+      </div>
+    `;
+    const grid = document.getElementById('flatGrid');
+    filtered.forEach((app, i) => {
+      const card = buildCard(app, i);
+      grid.appendChild(card);
+    });
+    return;
+  }
+
+  // Grouped by category
+  content.innerHTML = '';
+  const catOrder = ['maths','games','language','science','knowledge','skills','creative'];
+  catOrder.forEach(catId => {
+    const catApps = filtered.filter(a => a.cat === catId);
+    if (catApps.length === 0) return;
+    const ci = CAT_ICONS[catId];
+    const catLabel = catApps[0].catLabel;
+
+    const section = document.createElement('div');
+    section.className = 'cat-section';
+    section.innerHTML = `
+      <div class="cat-header">
+        <div class="cat-icon" style="background:${ci.bg}">${ci.icon}</div>
+        <span class="cat-label">${catLabel}</span>
+        <span class="cat-count">${catApps.length} app${catApps.length>1?'s':''}</span>
+      </div>
+      <div class="apps-grid cat-grid-${catId}"></div>
+    `;
+    const grid = section.querySelector('.apps-grid');
+    catApps.forEach((app, i) => {
+      const card = buildCard(app, i);
+      grid.appendChild(card);
+    });
+    content.appendChild(section);
+  });
+}
+
+// ══════════════════════════════════════════════════════════
+// BUILD CARD ELEMENT
+// ══════════════════════════════════════════════════════════
+function buildCard(app, animIdx) {
+  const card = document.createElement('a');
+  card.className = 'app-card';
+  card.href = '#';
+  card.style.animationDelay = (animIdx * 0.06) + 's';
+  card.onclick = (e) => { e.preventDefault(); openLaunch(app); };
+
+  card.innerHTML = `
+    <div class="card-strip" style="background:${app.bg}"></div>
+    <div class="card-visual" style="background:${app.bg}">
+      <span class="card-emoji">${app.emoji}</span>
+    </div>
+    <div class="card-body">
+      <div class="card-number">App #${app.num}</div>
+      <div class="card-name">${app.name}</div>
+      <div class="card-desc">${app.desc}</div>
+      <div class="card-tags">
+        ${app.tags.map(t => `<span class="tag" style="${app.tagStyle}">${t}</span>`).join('')}
+      </div>
+      <div class="card-arrow">→</div>
+    </div>
+  `;
+  return card;
+}
+
+// ══════════════════════════════════════════════════════════
+// LAUNCH MODAL
+// ══════════════════════════════════════════════════════════
+function openLaunch(app) {
+  const box = document.getElementById('launchBox');
+  box.innerHTML = `
+    <span class="launch-emoji">${app.emoji}</span>
+    <div class="launch-name">${app.name}</div>
+    <div class="launch-desc">${app.desc}</div>
+    <button class="launch-btn go" style="background:${app.bg}" onclick="launchApp('${app.file}')">
+      🚀 Open App!
+    </button>
+    <button class="launch-btn cancel" onclick="closeLaunch()">✕ Cancel</button>
+    <div class="launch-filename">📁 ${app.file}</div>
+  `;
+  document.getElementById('launchModal').classList.add('open');
+}
+
+function closeLaunch() {
+  document.getElementById('launchModal').classList.remove('open');
+}
+
+function launchApp(file) {
+  closeLaunch();
+  window.open(file, '_blank');
+}
+
+document.getElementById('launchModal').addEventListener('click', e => {
+  if (e.target === document.getElementById('launchModal')) closeLaunch();
+});
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLaunch(); });
+
+// ══════════════════════════════════════════════════════════
+// FLOATING PARTICLES
+// ══════════════════════════════════════════════════════════
+function spawnParticles() {
+  const container = document.getElementById('particles');
+  const emojis = ['⭐','🌟','✨','💫','🌙','🎈','🎉','🦋','🌸','❄️'];
+  const colors = ['#ffd166','#ff6b9d','#06d6a0','#48cae4','#9b5de5','#f97316'];
+
+  for (let i = 0; i < 25; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const isEmoji = Math.random() > 0.5;
+    if (isEmoji) {
+      p.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      p.style.fontSize = (10 + Math.random() * 14) + 'px';
+      p.style.background = 'none';
+    } else {
+      const size = 4 + Math.random() * 8;
+      p.style.width = size + 'px'; p.style.height = size + 'px';
+      p.style.background = colors[Math.floor(Math.random() * colors.length)];
+      p.style.boxShadow = `0 0 6px ${colors[Math.floor(Math.random()*colors.length)]}`;
+    }
+    p.style.left = (Math.random() * 100) + 'vw';
+    p.style.animationDuration = (8 + Math.random() * 16) + 's';
+    p.style.animationDelay = (Math.random() * 12) + 's';
+    container.appendChild(p);
+  }
+}
+
+// ══════════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════════
+buildFilters();
+renderContent();
+spawnParticles();
+</script>
+</body>
+</html>

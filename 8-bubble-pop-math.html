@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🫧 Bubble Pop Math!</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Fredoka', sans-serif;
+    background: linear-gradient(160deg, #0a1628 0%, #0d2137 40%, #0a2a1e 100%);
+    min-height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  header {
+    width: 100%;
+    padding: 14px 16px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    position: relative;
+    z-index: 10;
+  }
+
+  h1 {
+    font-size: clamp(1.4rem, 5vw, 2rem);
+    font-weight: 700;
+    color: #fff;
+    text-shadow: 0 0 20px rgba(100,200,255,0.5);
+  }
+
+  .hud { display: flex; gap: 12px; flex-wrap: wrap; }
+  .stat {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 50px;
+    padding: 6px 16px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #fff;
+    white-space: nowrap;
+  }
+  .stat b { color: #7ee8fa; }
+
+  /* QUESTION BAR */
+  .q-bar {
+    position: relative;
+    z-index: 10;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 20px;
+    padding: 14px 32px;
+    margin: 6px 16px 0;
+    text-align: center;
+    backdrop-filter: blur(10px);
+    max-width: 500px;
+    width: calc(100% - 32px);
+  }
+  .q-text {
+    font-size: clamp(1.6rem, 5vw, 2.4rem);
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 3px;
+  }
+  .q-sub { font-size: 0.85rem; color: rgba(255,255,255,0.5); margin-top: 2px; }
+
+  /* CANVAS AREA */
+  #gameCanvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 1;
+    touch-action: none;
+  }
+
+  /* OVERLAY */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(4px);
+  }
+  .overlay-box {
+    background: linear-gradient(135deg, #0d2137, #0a2a1e);
+    border: 2px solid rgba(100,200,255,0.3);
+    border-radius: 28px;
+    padding: 36px 40px;
+    text-align: center;
+    max-width: 340px;
+    width: 90%;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6), 0 0 60px rgba(100,200,255,0.1);
+  }
+  .overlay-box h2 {
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: #7ee8fa;
+    text-shadow: 0 0 20px rgba(126,232,250,0.5);
+    margin-bottom: 12px;
+  }
+  .overlay-box p { color: rgba(255,255,255,0.75); font-size: 1rem; margin-bottom: 6px; }
+  .start-btn {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    padding: 14px 44px;
+    border: none;
+    border-radius: 50px;
+    background: linear-gradient(135deg, #7ee8fa, #3498db);
+    color: #0a1628;
+    cursor: pointer;
+    margin-top: 20px;
+    box-shadow: 0 4px 20px rgba(126,232,250,0.4);
+    transition: all 0.2s;
+  }
+  .start-btn:hover { transform: scale(1.07); box-shadow: 0 6px 28px rgba(126,232,250,0.6); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🫧 Bubble Pop Math!</h1>
+  <div class="hud">
+    <div class="stat">⭐ <b id="score">0</b></div>
+    <div class="stat">❤️ <b id="lives">3</b></div>
+    <div class="stat">🎯 <b id="level">1</b></div>
+  </div>
+</header>
+
+<div class="q-bar">
+  <div class="q-text" id="qText">? + ? = ?</div>
+  <div class="q-sub">Pop the bubble with the correct answer!</div>
+</div>
+
+<canvas id="gameCanvas"></canvas>
+
+<div class="overlay" id="overlay">
+  <div class="overlay-box">
+    <h2>🫧 Bubble Pop!</h2>
+    <p>A math question appears at the top.</p>
+    <p>Pop the bubble with the <b style="color:#7ee8fa">correct answer!</b></p>
+    <p>Wrong pops lose a ❤️!</p>
+    <button class="start-btn" onclick="startGame()">▶ Start!</button>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+let W, H, bubbles = [], question = null, score = 0, lives = 3, level = 1, gameActive = false;
+let spawnTimer = 0, frameReq;
+
+function resize() {
+  W = canvas.width  = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resize);
+resize();
+
+// Bubble class
+class Bubble {
+  constructor(value, correct) {
+    this.value = value;
+    this.correct = correct;
+    this.r = 36 + Math.random() * 18;
+    this.x = this.r + Math.random() * (W - this.r * 2);
+    this.y = H + this.r * 2;
+    this.vy = -(0.6 + Math.random() * 0.8 + level * 0.15);
+    this.vx = (Math.random() - 0.5) * 0.8;
+    this.hue = correct ? Math.random() * 60 + 180 : Math.random() * 60 + 10;
+    this.alpha = 0;
+    this.pop = false;
+    this.popTimer = 0;
+    this.wobble = Math.random() * Math.PI * 2;
+    this.wobbleSpeed = 0.03 + Math.random() * 0.02;
+  }
+
+  update() {
+    if (this.pop) { this.popTimer++; return; }
+    this.x += this.vx;
+    this.y += this.vy;
+    this.wobble += this.wobbleSpeed;
+    this.alpha = Math.min(1, this.alpha + 0.04);
+    if (this.x < this.r || this.x > W - this.r) this.vx *= -1;
+  }
+
+  draw() {
+    if (this.pop) {
+      // Pop burst
+      const t = this.popTimer / 20;
+      for (let i = 0; i < 8; i++) {
+        const angle = (i / 8) * Math.PI * 2;
+        const dist = t * this.r * 2.5;
+        ctx.beginPath();
+        ctx.arc(this.x + Math.cos(angle)*dist, this.y + Math.sin(angle)*dist, this.r * 0.2 * (1-t), 0, Math.PI*2);
+        ctx.fillStyle = `hsla(${this.hue}, 80%, 70%, ${(1-t) * this.alpha})`;
+        ctx.fill();
+      }
+      return;
+    }
+    const wx = Math.sin(this.wobble) * 2;
+    const wy = Math.cos(this.wobble) * 2;
+
+    // Bubble body
+    const grad = ctx.createRadialGradient(this.x - this.r*0.3 + wx, this.y - this.r*0.3 + wy, this.r*0.1, this.x + wx, this.y + wy, this.r);
+    grad.addColorStop(0, `hsla(${this.hue}, 80%, 90%, ${0.6 * this.alpha})`);
+    grad.addColorStop(0.5, `hsla(${this.hue}, 70%, 55%, ${0.35 * this.alpha})`);
+    grad.addColorStop(1, `hsla(${this.hue}, 60%, 40%, ${0.5 * this.alpha})`);
+
+    ctx.beginPath();
+    ctx.arc(this.x + wx, this.y + wy, this.r, 0, Math.PI * 2);
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    // Shine
+    ctx.beginPath();
+    ctx.arc(this.x - this.r*0.3 + wx, this.y - this.r*0.35 + wy, this.r*0.25, 0, Math.PI*2);
+    ctx.fillStyle = `rgba(255,255,255,${0.4 * this.alpha})`;
+    ctx.fill();
+
+    // Border
+    ctx.beginPath();
+    ctx.arc(this.x + wx, this.y + wy, this.r, 0, Math.PI*2);
+    ctx.strokeStyle = `hsla(${this.hue}, 70%, 80%, ${0.5 * this.alpha})`;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Number
+    ctx.font = `bold ${this.r * 0.7}px Fredoka, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = `rgba(255,255,255,${this.alpha})`;
+    ctx.shadowColor = 'rgba(0,0,0,0.5)';
+    ctx.shadowBlur = 4;
+    ctx.fillText(this.value, this.x + wx, this.y + wy);
+    ctx.shadowBlur = 0;
+  }
+
+  isGone() { return this.y < -this.r * 2 || (this.pop && this.popTimer > 22); }
+}
+
+function newQuestion() {
+  const maxN = Math.min(5 + level * 2, 20);
+  const a = Math.floor(Math.random() * maxN) + 1;
+  const b = Math.floor(Math.random() * maxN) + 1;
+  const ans = a + b;
+  const ops = ['+'];
+  if (level >= 3 && a > b) ops.push('-');
+  const op = ops[Math.floor(Math.random() * ops.length)];
+  const correctAns = op === '+' ? a + b : a - b;
+  document.getElementById('qText').textContent = `${a} ${op} ${b} = ?`;
+  question = { a, b, op, ans: correctAns };
+}
+
+function spawnBubbles() {
+  if (!question) return;
+  const ans = question.ans;
+  // Generate wrong options
+  let options = new Set([ans]);
+  while (options.size < Math.min(4 + level, 8)) {
+    const wrong = Math.max(0, ans + Math.floor(Math.random() * 8) - 4);
+    if (wrong !== ans) options.add(wrong);
+  }
+  options = [...options].sort(() => Math.random() - 0.5);
+  options.forEach(val => {
+    bubbles.push(new Bubble(val, val === ans));
+  });
+}
+
+function tap(cx, cy) {
+  if (!gameActive) return;
+  for (let i = bubbles.length - 1; i >= 0; i--) {
+    const b = bubbles[i];
+    if (b.pop) continue;
+    const dx = cx - b.x, dy = cy - b.y;
+    if (Math.sqrt(dx*dx + dy*dy) < b.r) {
+      b.pop = true;
+      if (b.correct) {
+        score += 5 + level;
+        document.getElementById('score').textContent = score;
+        if (score >= level * 30) {
+          level++;
+          document.getElementById('level').textContent = level;
+        }
+        // Remove all bubbles and spawn new question
+        setTimeout(() => {
+          bubbles = bubbles.filter(bb => bb.pop);
+          newQuestion();
+          setTimeout(spawnBubbles, 400);
+        }, 300);
+      } else {
+        lives--;
+        document.getElementById('lives').textContent = lives;
+        if (lives <= 0) setTimeout(endGame, 500);
+      }
+      break;
+    }
+  }
+}
+
+canvas.addEventListener('click', e => { const r = canvas.getBoundingClientRect(); tap(e.clientX - r.left, e.clientY - r.top); });
+canvas.addEventListener('touchstart', e => {
+  e.preventDefault();
+  const r = canvas.getBoundingClientRect();
+  const t = e.touches[0];
+  tap(t.clientX - r.left, t.clientY - r.top);
+}, {passive:false});
+
+function loop() {
+  ctx.clearRect(0, 0, W, H);
+
+  // Background particles (stars)
+  ctx.fillStyle = 'rgba(255,255,255,0.015)';
+  for (let i = 0; i < 3; i++) {
+    ctx.beginPath();
+    ctx.arc(Math.random()*W, Math.random()*H, 1, 0, Math.PI*2);
+    ctx.fill();
+  }
+
+  spawnTimer++;
+  if (spawnTimer > Math.max(80 - level * 5, 40) && bubbles.filter(b=>!b.pop).length < 3) {
+    spawnTimer = 0;
+    if (!bubbles.some(b => b.correct && !b.pop)) spawnBubbles();
+  }
+
+  bubbles = bubbles.filter(b => {
+    if (!b.pop && b.y < -b.r * 2) {
+      // Bubble escaped
+      if (b.correct) { lives--; document.getElementById('lives').textContent = lives; if (lives<=0){endGame();return false;} newQuestion(); }
+      return false;
+    }
+    return !b.isGone();
+  });
+
+  bubbles.forEach(b => { b.update(); b.draw(); });
+  if (gameActive) frameReq = requestAnimationFrame(loop);
+}
+
+function startGame() {
+  document.getElementById('overlay').style.display = 'none';
+  bubbles = []; score = 0; lives = 3; level = 1; spawnTimer = 0; gameActive = true;
+  document.getElementById('score').textContent = 0;
+  document.getElementById('lives').textContent = 3;
+  document.getElementById('level').textContent = 1;
+  newQuestion();
+  spawnBubbles();
+  cancelAnimationFrame(frameReq);
+  loop();
+}
+
+function endGame() {
+  gameActive = false;
+  cancelAnimationFrame(frameReq);
+  const ov = document.getElementById('overlay');
+  ov.innerHTML = `<div class="overlay-box">
+    <h2>${score >= 50 ? '🏆 Amazing!' : score >= 20 ? '⭐ Great!' : '🫧 Nice try!'}</h2>
+    <p>Score: <b style="color:#7ee8fa;font-size:1.4rem">${score}</b></p>
+    <p>Level reached: ${level}</p>
+    <button class="start-btn" onclick="startGame()">▶ Play Again</button>
+  </div>`;
+  ov.style.display = 'flex';
+}
+</script>
+</body>
+</html>

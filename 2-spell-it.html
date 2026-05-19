@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🔤 Spell It!</title>
+<link href="https://fonts.googleapis.com/css2?family=Bubblegum+Sans&family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fffbf0;
+    --primary: #ff6b35;
+    --accent: #4ecdc4;
+    --purple: #9b59b6;
+    --dark: #2c3e50;
+    --card: #ffffff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Quicksand', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    padding: 20px 10px 40px;
+    background-image:
+      radial-gradient(circle at 5% 10%, rgba(255,107,53,0.08) 0%, transparent 35%),
+      radial-gradient(circle at 95% 90%, rgba(78,205,196,0.10) 0%, transparent 35%);
+  }
+  header { text-align: center; margin-bottom: 24px; }
+  h1 {
+    font-family: 'Bubblegum Sans', cursive;
+    font-size: clamp(2.2rem, 6vw, 3.2rem);
+    color: var(--primary);
+    text-shadow: 3px 3px 0 rgba(255,107,53,0.2);
+  }
+  .subtitle { color: #888; font-size: 1rem; font-weight: 600; margin-top: 4px; }
+
+  .score-row {
+    display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; margin-bottom: 24px;
+  }
+  .pill {
+    background: var(--card);
+    border-radius: 50px;
+    padding: 8px 20px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  .game-card {
+    background: var(--card);
+    max-width: 520px;
+    margin: 0 auto 20px;
+    border-radius: 28px;
+    padding: 32px 28px;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.09);
+    text-align: center;
+  }
+
+  .word-image {
+    font-size: clamp(4rem, 15vw, 6rem);
+    margin-bottom: 10px;
+    animation: bounce 2s ease-in-out infinite;
+  }
+  @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+
+  .hint-text {
+    font-size: 1rem;
+    color: #aaa;
+    margin-bottom: 20px;
+    font-weight: 600;
+  }
+
+  .letter-display {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+
+  .letter-slot {
+    width: 52px; height: 60px;
+    border-radius: 12px;
+    border: 3px solid #e5e7eb;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Bubblegum Sans', cursive;
+    font-size: 1.8rem;
+    color: var(--dark);
+    transition: all 0.2s;
+    background: #f9fafb;
+  }
+  .letter-slot.filled {
+    border-color: var(--accent);
+    background: linear-gradient(135deg, #e0faf8, #c8f5f1);
+    transform: scale(1.05);
+  }
+  .letter-slot.correct { border-color: #27ae60; background: #d5f5e3; }
+  .letter-slot.wrong   { border-color: #e74c3c; background: #fde8e8; animation: shake 0.4s; }
+
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+
+  .keyboard {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    max-width: 380px;
+    margin: 0 auto;
+  }
+
+  .key {
+    font-family: 'Bubblegum Sans', cursive;
+    font-size: 1.1rem;
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    border: none;
+    background: white;
+    color: var(--dark);
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    transition: all 0.15s;
+    font-weight: 700;
+  }
+  .key:hover { background: var(--primary); color: white; transform: scale(1.12); }
+  .key:disabled { background: #e5e7eb; color: #bbb; cursor: not-allowed; transform: none; }
+  .key.used-correct { background: #27ae60; color: white; }
+  .key.used-wrong   { background: #e74c3c; color: white; }
+
+  .action-row {
+    display: flex; gap: 12px; justify-content: center; margin-top: 20px; flex-wrap: wrap;
+  }
+  .btn {
+    font-family: 'Bubblegum Sans', cursive;
+    font-size: 1rem;
+    padding: 10px 28px;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: 400;
+  }
+  .btn-primary { background: linear-gradient(135deg, var(--primary), #ff9f43); color: white; box-shadow: 0 4px 14px rgba(255,107,53,0.35); }
+  .btn-secondary { background: linear-gradient(135deg, var(--accent), #26de81); color: white; box-shadow: 0 4px 14px rgba(78,205,196,0.35); }
+  .btn:hover { transform: scale(1.07); }
+
+  .feedback-msg {
+    min-height: 40px;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--primary);
+    margin-top: 12px;
+    transition: all 0.3s;
+  }
+
+  .progress-bar-wrap {
+    background: #f0f0f0;
+    border-radius: 50px;
+    height: 10px;
+    max-width: 320px;
+    margin: 0 auto 20px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    border-radius: 50px;
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+    transition: width 0.5s ease;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>🔤 Spell It!</h1>
+  <div class="subtitle">Learn to spell fun words!</div>
+</header>
+
+<div class="score-row">
+  <div class="pill">⭐ Score: <span id="score">0</span></div>
+  <div class="pill">📚 Word: <span id="wordNum">1</span>/10</div>
+  <div class="pill">💡 Hints: <span id="hints">3</span></div>
+</div>
+
+<div class="progress-bar-wrap"><div class="progress-bar" id="progress" style="width:0%"></div></div>
+
+<div class="game-card">
+  <div class="word-image" id="wordEmoji">🐱</div>
+  <div class="hint-text" id="wordHint">A furry pet that says meow</div>
+  <div class="letter-display" id="letterDisplay"></div>
+  <div class="keyboard" id="keyboard"></div>
+  <div class="action-row">
+    <button class="btn btn-secondary" onclick="useHint()">💡 Hint</button>
+    <button class="btn btn-primary"   onclick="clearWord()">⌫ Clear</button>
+    <button class="btn btn-primary"   onclick="checkWord()">✅ Check!</button>
+  </div>
+  <div class="feedback-msg" id="feedback"></div>
+</div>
+
+<script>
+const WORDS = [
+  { word:'CAT',   emoji:'🐱', hint:'A furry pet that says meow' },
+  { word:'DOG',   emoji:'🐶', hint:'A loyal pet that wags its tail' },
+  { word:'SUN',   emoji:'☀️', hint:'It shines bright in the sky' },
+  { word:'FISH',  emoji:'🐟', hint:'Lives in water and swims' },
+  { word:'STAR',  emoji:'⭐', hint:'Twinkles in the night sky' },
+  { word:'FROG',  emoji:'🐸', hint:'It jumps and says ribbit' },
+  { word:'BEAR',  emoji:'🐻', hint:'A big fuzzy animal in the forest' },
+  { word:'CAKE',  emoji:'🎂', hint:'You eat it on your birthday' },
+  { word:'BIRD',  emoji:'🐦', hint:'It has wings and can fly' },
+  { word:'DUCK',  emoji:'🦆', hint:'It quacks and loves water' },
+];
+
+let wordIndex = 0, score = 0, hintsLeft = 3, currentInput = [], currentWord = '';
+
+function shuffle(arr) { return [...arr].sort(()=>Math.random()-0.5); }
+
+function loadWord() {
+  const w = WORDS[wordIndex];
+  currentWord = w.word;
+  currentInput = [];
+  document.getElementById('wordEmoji').textContent = w.emoji;
+  document.getElementById('wordHint').textContent = w.hint;
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('wordNum').textContent = wordIndex + 1;
+  document.getElementById('progress').style.width = (wordIndex/WORDS.length*100)+'%';
+  renderSlots();
+  renderKeyboard();
+}
+
+function renderSlots() {
+  const d = document.getElementById('letterDisplay');
+  d.innerHTML = '';
+  for (let i = 0; i < currentWord.length; i++) {
+    const slot = document.createElement('div');
+    slot.className = 'letter-slot' + (currentInput[i] ? ' filled' : '');
+    slot.textContent = currentInput[i] || '';
+    d.appendChild(slot);
+  }
+}
+
+function renderKeyboard() {
+  const kb = document.getElementById('keyboard');
+  kb.innerHTML = '';
+  'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(l => {
+    const b = document.createElement('button');
+    b.className = 'key';
+    b.textContent = l;
+    b.onclick = () => pressKey(l, b);
+    kb.appendChild(b);
+  });
+}
+
+function pressKey(letter, btn) {
+  if (currentInput.length >= currentWord.length) return;
+  currentInput.push(letter);
+  renderSlots();
+}
+
+function clearWord() {
+  currentInput = [];
+  renderSlots();
+  document.getElementById('feedback').textContent = '';
+  renderKeyboard();
+}
+
+function checkWord() {
+  if (currentInput.length < currentWord.length) {
+    document.getElementById('feedback').textContent = '🤔 Fill in all the letters!';
+    return;
+  }
+  const attempt = currentInput.join('');
+  const slots = document.querySelectorAll('.letter-slot');
+  if (attempt === currentWord) {
+    slots.forEach(s => { s.classList.remove('filled'); s.classList.add('correct'); });
+    score += 10;
+    document.getElementById('score').textContent = score;
+    document.getElementById('feedback').textContent = ['🎉 Perfect! Amazing!','⭐ You got it!','🌟 Brilliant!','🏆 Correct!'][Math.floor(Math.random()*4)];
+    setTimeout(() => {
+      wordIndex++;
+      hintsLeft = 3;
+      document.getElementById('hints').textContent = hintsLeft;
+      if (wordIndex >= WORDS.length) {
+        document.getElementById('feedback').textContent = `🏆 All done! Final score: ${score}!`;
+      } else {
+        loadWord();
+      }
+    }, 1200);
+  } else {
+    slots.forEach(s => { s.classList.remove('filled'); s.classList.add('wrong'); });
+    document.getElementById('feedback').textContent = '❌ Try again! Sound it out...';
+    setTimeout(() => {
+      currentInput = [];
+      renderSlots();
+      document.getElementById('feedback').textContent = '';
+    }, 900);
+  }
+}
+
+function useHint() {
+  if (hintsLeft <= 0) { document.getElementById('feedback').textContent = '😅 No hints left!'; return; }
+  const nextIdx = currentInput.length;
+  if (nextIdx >= currentWord.length) return;
+  currentInput[nextIdx] = currentWord[nextIdx];
+  hintsLeft--;
+  document.getElementById('hints').textContent = hintsLeft;
+  renderSlots();
+}
+
+loadWord();
+</script>
+</body>
+</html>
